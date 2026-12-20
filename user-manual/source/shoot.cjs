@@ -169,6 +169,9 @@ const scenes = {
         await shot(p, '33-staff-edit');
         await p.getByRole('button', { name: 'Update Application', exact: true }).click(); await p.waitForTimeout(500);
         await shot(p, '33b-staff-submitted', { clip: { x: 1000, y: 0, width: 600, height: 900 } });
+        await p.waitForTimeout(4500);
+        await go(p, 'my_requests');
+        await shot(p, '36-my-requests');
     }
 };
 

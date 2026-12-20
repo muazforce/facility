@@ -1,6 +1,6 @@
 # FM Data — Ringkasan Keseluruhan Projek
 
-**FM Data** ialah sebuah sistem pengurusan & analitik permohonan kemudahan pembiayaan kewangan (*financing facilities*) gred korporat B2B yang direka khas untuk memantau, menganalisis, dan mengurus keseluruhan permohonan pembiayaan syarikat mengikut partner bank, kadar BFR, cadangan pengurusan (*Boss Review*), serta kawalan akses pengguna (*RBAC*).
+**FM Data** ialah sebuah sistem pengurusan & analitik permohonan kemudahan pembiayaan kewangan (*financing facilities*) gred korporat B2B yang direka khas untuk memantau, menganalisis, dan mengurus keseluruhan permohonan pembiayaan syarikat mengikut partner bank, kadar BFR, semakan HOD (*HOD Review*), serta kawalan akses pengguna (*RBAC*).
 
 ---
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 📱 2. Modul-Modul Utama Sistem (7 Modul Teras)
+## 📱 2. Modul-Modul Utama Sistem (Modul Teras)
 
 ### 📊 Modul 1: Dashboard (Papan Pemuka Eksekutif)
 - **Insight Alert Banner**: Banner amaran dinamik (*"Decline rate exceeds completion rate"*) yang muncul secara automatik apabila kadar permohonan ditolak melebihi permohonan selesai.
@@ -51,16 +51,18 @@
 - **Eksport CSV**: Muat turun keseluruhan data permohonan dalam bentuk CSV.
 - **Eksport Laporan PDF**: Penjanaan laporan cetakan PDF eksekutif gred B2B (*tasteskill.dev White Corporate format*) dengan susunan yang bersih dan profesional.
 
-### 👔 Modul 6: Boss Review (Ulasan Pengurusan / Cadangan)
-- Kad ulasan cadangan pembiayaan bank yang memerlukan penilaian & keputusan pihak pengurusan tinggi.
-- Butang tindakan keputusan pantas (*Approve*, *Reject*, *Edit*, *Delete*).
-- Borang cadangan merangkumi *Loan Limit*, *Profit Rate*, *Tenure*, *Collateral*, *Takaful*, *Legal Fee*, dan *Total Offered*.
+### 👔 Modul 6: HOD Review dan My Requests
+- Semua tambah, ubah dan padam oleh staff masuk ke `change_requests` sebagai PENDING. Data asal tak berubah sehingga diluluskan.
+- **HOD Review** hanya untuk penyemak: Super Admin, role HOD, atau staff yang ditanda "Can approve (HOD)". Ia memaparkan request permohonan (tambah/ubah/padam), syarikat (tambah/padam), bank dan collateral (tambah/ubah/padam), dengan nilai asal dan nilai baru. Penyemak boleh Approve atau Reject dengan nota.
+- Tiada siapa boleh meluluskan request sendiri. Database turut menguatkuasakan peraturan ini (`restrict_change_requests.sql`).
+- **My Requests**: staff dan HOD jejak request sendiri (menunggu, diluluskan, ditolak) berserta nota penyemak. Staff hanya boleh baca request sendiri.
+- **Review History**: senarai keputusan. Super Admin boleh Restore keputusan yang salah.
 
-### ⚙️ Modul 7: Settings & RBAC (Tetapan & Kawalan Akses)
-- **Profil Pengguna**: Paparan akaun pengguna semasa & butang log keluar.
-- **User Account Management**: Kawalan peranan (*Role Switching*) antara `super_admin` dan `staff`.
-- **Page Access Control**: Kawalan akses halaman untuk peranan *staff*.
-- **Dashboard Chart Visibility**: Kawalan paparan carta dashboard untuk peranan *staff*.
+### ⚙️ Modul 7: Users, Settings dan Audit Trail
+- **Users** (Super Admin): tambah pengguna, tukar role (Staff, HOD, Super Admin) dan tanda "Can approve (HOD)".
+- **Settings**: profil pengguna, kebenaran halaman berasingan untuk role Staff dan HOD, dan paparan carta dashboard.
+- **Audit Trail**: log setiap tambah, ubah dan padam, termasuk siapa yang menghantar dan menyemak.
+- **Log keluar automatik** selepas 45 minit tanpa aktiviti, dengan amaran 2 minit sebelum itu.
 
 ---
 

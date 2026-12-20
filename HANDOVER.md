@@ -17,8 +17,8 @@ FM Data ialah sistem web untuk merekod dan memantau permohonan kemudahan pembiay
 | Simpanan fail lampiran | Cloudinary (unsigned upload) | `js/cloudinary.js` |
 | Carta | Apache ECharts 5 (CDN) | `js/charts.js` |
 | Eksport PDF | html2canvas + jsPDF (CDN) | `js/app.js` |
-| Hosting | Netlify (laman statik, rancangan asal: drag & drop folder) | — |
-| Kod sumber | Git, remote `github.com/syaakiirr/facility` | — |
+| Hosting | Netlify (laman statik, auto-deploy dari branch `main`, tiada build command, publish directory `.`) | https://mz-facilitybank.netlify.app |
+| Kod sumber | Git, organisasi GitHub `muazforce` | `github.com/muazforce/facility` |
 
 Library luar dimuatkan dari CDN (jsdelivr, cdnjs, unpkg). Kalau CDN tak dapat dicapai, sistem tak berfungsi.
 
@@ -35,7 +35,8 @@ Library luar dimuatkan dari CDN (jsdelivr, cdnjs, unpkg). Kalau CDN tak dapat di
 | Banks & BFR | Bank partner dan kadar BFR |
 | Collateral | Cagaran (hartanah dll.) |
 | Reports | Laporan, eksport CSV dan PDF |
-| HOD Review | Lulus / tolak perubahan yang dihantar oleh staff, dengan nota semakan |
+| HOD Review | Lulus / tolak semua request staff (permohonan, syarikat, bank, collateral), dengan nota semakan |
+| My Requests | Staff/HOD jejak request sendiri: menunggu, diluluskan atau ditolak, berserta nota penyemak |
 | Review History | Sejarah keputusan semakan, butang Restore (super admin) |
 | Audit Trail | Log setiap tambah/ubah/padam data (siapa, bila, apa berubah) |
 | Users | Urus akaun pengguna, peranan, tanda "HOD" |
@@ -51,11 +52,13 @@ Manual pengguna (BM): `user-manual/Manual-Pengguna-FM-Data.pdf`. Screenshot seti
 | --- | --- |
 | `super_admin` | Semua. Perubahan disimpan terus tanpa semakan HOD. Satu-satunya yang boleh edit/padam rekod sejarah tarikh, dan Restore keputusan semakan |
 | `hod` | Akses seperti staff + HOD Review + Review History |
-| `staff` | Ikut kebenaran halaman di Settings. Permohonan baru dan edit masuk ke `change_requests` sebagai PENDING sehingga diluluskan |
+| `staff` | Ikut kebenaran halaman di Settings. Semua tambah/ubah/padam (permohonan, syarikat, bank, collateral) masuk ke `change_requests` sebagai PENDING sehingga diluluskan. Status boleh dijejak di halaman My Requests |
 | `staff` + tanda HOD (`can_review`) | Staff yang boleh meluluskan perubahan orang lain |
 
 Peraturan penting:
 - Edit oleh staff tidak mengubah data asal sehingga orang **lain** meluluskannya. Penolakan hanya menutup permintaan.
+- HOD Review memaparkan semua jenis request yang boleh dilaksanakan: permohonan (tambah/ubah/padam), syarikat (tambah/padam), bank dan collateral (tambah/ubah/padam).
+- Staff hanya nampak request sendiri (My Requests). Penyemak nampak semua.
 - Akaun yang tak aktif 45 minit akan dilog keluar automatik (amaran 2 minit sebelum) — `js/idle.js`.
 - Audit trail tidak merekod login/logout, paparan halaman, muat turun, atau cubaan yang gagal. Ia juga bukan storan kalis-ubah: pemilik database masih boleh mematikan trigger.
 
@@ -77,8 +80,9 @@ Tiada alat migration automatik. Setiap fail `.sql` di root repo dijalankan denga
 | `install_hod_audit.sql` | Pemasang lengkap HOD Review + Audit Trail (gabungan `prepare_review_audit.sql`, `add_change_requests_table.sql`, `add_application_edit_review.sql`, `add_audit_trail.sql`). Kalau ubah salah satu sumber, kemas kini installer ini juga |
 | `enable_super_admin_instant_changes.sql` | Super admin simpan terus tanpa semakan |
 | `add_application_date_history.sql` | Sejarah tarikh doc sent / follow-up + nota |
-| `add_date_history_edit_delete.sql` | **Baru, belum commit.** Edit/padam (soft delete) rekod sejarah tarikh oleh super admin |
-| `add_hod_role.sql` | **Baru, belum commit.** Peranan `hod` dan tanda `can_review` |
+| `add_date_history_edit_delete.sql` | Edit/padam (soft delete) rekod sejarah tarikh oleh super admin |
+| `add_hod_role.sql` | Peranan `hod` dan tanda `can_review` |
+| `restrict_change_requests.sql` | **Baru, belum dijalankan di Supabase.** Pengguna hanya baca request sendiri (kecuali penyemak); penyemak tak boleh putuskan request sendiri |
 | `merge_duplicate_banks.sql` | Gabung bank berganda (sudah digunakan, commit terakhir) |
 | `add_*.sql` lain, `rename_*`, `fix_*`, `update_*`, `remove_duplicates.sql` | Migration kecil terdahulu |
 | `clear_data_for_testing.sql` | **BAHAYA** — memadam data. Jangan jalankan pada database sebenar |
@@ -90,10 +94,13 @@ Nota lanjut setiap ciri: `HOD-REVIEW.md`, `AUDIT-TRAIL.md`, `DATE-HISTORY.md`.
 
 ## 5. Kerja yang belum selesai / perlu disahkan
 
-1. **Perubahan belum di-commit** (10 fail diubah + fail baru): peranan HOD, auto-logout bila tidak aktif, edit/padam sejarah tarikh. Ujian tempatan lulus (20/20, 20 Dis 2026). Perlu di-commit dan push ke GitHub sebelum serahan.
-2. **Sahkan sama ada `add_hod_role.sql` dan `add_date_history_edit_delete.sql` sudah dijalankan pada Supabase sebenar.** Kalau belum, jalankan **sebelum** deploy JavaScript baru — tanpa `add_date_history_edit_delete.sql`, popup sejarah akan papar "Date history is unavailable".
-3. **Deploy versi terkini ke Netlify** selepas langkah 1–2, dan uji dengan dua akaun (hantar edit dari staff, lulus dari HOD, semak data akhir).
+Selesai pada 20 Dis 2026: peranan HOD, auto-logout dan edit/padam sejarah tarikh di-commit (`f858218`); `add_date_history_edit_delete.sql` dan `add_hod_role.sql` dijalankan di Supabase; versi ini live di Netlify.
+
+1. Jalankan `restrict_change_requests.sql` di Supabase **sebelum** push kod terbaru (HOD Review untuk semua jenis request, halaman My Requests).
+2. Kerja "user friendly" (mesej commit `f858218`) belum siap.
+3. Uji aliran semakan dengan dua akaun: hantar edit dari staff, lulus dari HOD, semak data akhir.
 4. Data HOD Review yang lama tanpa "original snapshot" perlu ditolak dan dihantar semula.
+5. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna URL baru.
 
 ---
 
@@ -137,7 +144,7 @@ npx playwright test      # E2E, perlukan .env dengan akaun ujian
 
 Ujian SQL (PGlite) untuk aliran HOD: lihat arahan dalam `HOD-REVIEW.md`.
 
-Tiada build step: untuk deploy, muat naik folder projek (tanpa `node_modules`) ke Netlify.
+Tiada build step. Netlify deploy automatik setiap kali push ke `main`. Kod tidak menggunakan environment variable Netlify. Jalankan migration SQL baru di Supabase **sebelum** push kod yang bergantung padanya.
 
 ---
 
@@ -146,7 +153,7 @@ Tiada build step: untuk deploy, muat naik folder projek (tanpa `node_modules`) k
 | Fail | Isi |
 | --- | --- |
 | `master_document.md` | Analisis Excel asal, keputusan teknikal, skema, pelan projek |
-| `project_summary.md` | Ringkasan modul (sebahagiannya lapuk: belum sebut HOD, audit, users) |
+| `project_summary.md` | Ringkasan modul |
 | `documentation_excel_analysis.md` | Analisis struktur Excel |
 | `HOD-REVIEW.md`, `AUDIT-TRAIL.md`, `DATE-HISTORY.md` | Cara pasang dan had setiap ciri |
 | `LANDING-NOTES.md` | Nota landing page |
@@ -156,11 +163,17 @@ Tiada build step: untuk deploy, muat naik folder projek (tanpa `node_modules`) k
 
 ## 10. Senarai semak serahan
 
-- [ ] Commit dan push semua perubahan
-- [ ] Jalankan migration tertunda (bahagian 5) dan deploy ke Netlify
-- [ ] Lantik super admin pengganti; nyahaktif akaun saya
+- [x] Commit dan push semua perubahan
+- [x] Jalankan migration tertunda dan deploy ke Netlify
+- [x] Lantik HOD sebagai super admin
+- [x] Pindah projek Supabase ke organisasi `muazforce`
+- [x] Tambah `muazforce.system@gmail.com` sebagai Master Admin Cloudinary
+- [x] Pindah repo ke `github.com/muazforce/facility`
+- [x] Site Netlify baru dalam akaun HOD: https://mz-facilitybank.netlify.app
+- [ ] Kemas kini Site URL di Supabase > Authentication > URL Configuration
+- [ ] Nyahaktif / turunkan akaun super admin saya
 - [ ] Tukar kata laluan database Supabase dan akaun ujian
 - [ ] Pindahkan folder backup ke lokasi jabatan; sediakan skrip backup di komputer pengganti
 - [ ] Serahkan manual pengguna kepada pengguna
 - [ ] Sesi walkthrough dengan pengganti / HOD
-- [ ] (Berasingan) pindah pemilikan GitHub, Supabase, Cloudinary, Netlify
+- [ ] Keluarkan akaun saya dari Supabase org, Cloudinary, GitHub org `muazforce`

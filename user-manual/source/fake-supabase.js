@@ -52,12 +52,14 @@
     const done1 = { id: uid(), entity: 'application', action: 'UPDATE', record_id: applications[2].id, payload: { status: 'PREPARATION DOC BY FINANCE', progress: 30 }, before_payload: applications[2], summary: 'Tukar status', status: 'APPROVED', requested_by: 'u-staff', requested_by_email: 'aina@syarikat.com.my', reviewed_by: 'u-admin', reviewed_by_email: 'admin@syarikat.com.my', review_notes: 'Ok, sahkan dengan finance.', created_at: iso(6), reviewed_at: iso(5.8) };
     const done2 = { id: uid(), entity: 'application', action: 'UPDATE', record_id: applications[5].id, payload: { total_requested: 2800000 }, before_payload: applications[5], summary: 'Tukar jumlah dipohon', status: 'REJECTED', requested_by: 'u-staff', requested_by_email: 'aina@syarikat.com.my', reviewed_by: 'u-admin', reviewed_by_email: 'admin@syarikat.com.my', review_notes: 'Jumlah tidak sepadan dengan surat tawaran.', created_at: iso(9), reviewed_at: iso(8.5) };
 
+    const pending3 = { id: uid(), entity: 'bank', action: 'UPDATE', record_id: banks[4].id, payload: { name: banks[4].name, bfr_current: 6.45, bfr_previous: 6.55 }, before_payload: banks[4], summary: 'Update bank: RHB Bank', status: 'PENDING', requested_by: 'u-staff', requested_by_email: 'aina@syarikat.com.my', created_at: iso(0.5) };
+
     const pageKeys = ['dashboard', 'applications', 'attachments', 'companies', 'banks', 'reports', 'bos_review', 'review_history', 'audit_trail', 'collateral', 'settings'];
     const staffAllowed = { review_history: false, audit_trail: false, settings: false };
     const db = {
         companies, banks, collaterals, applications,
         application_date_history: history,
-        change_requests: [pending2, pending1, done1, done2],
+        change_requests: [pending2, pending1, pending3, done1, done2],
         profiles: [{ id: 'u-admin', email: users.super_admin.email, role: 'super_admin', created_at: iso(400) }, { id: 'u-hod', email: users.hod.email, role: 'hod', can_review: false, created_at: iso(350) }, { id: 'u-staff', email: users.staff.email, role: 'staff', can_review: false, created_at: iso(300) }, { id: 'u-checker', email: users.checker.email, role: 'staff', can_review: true, created_at: iso(100) }],
         page_permissions: [
             ...pageKeys.map(k => ({ id: uid(), role: 'staff', page_key: k, is_allowed: staffAllowed[k] !== false, updated_at: iso(30) })),

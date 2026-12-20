@@ -339,6 +339,18 @@ const DB = {
         return data || [];
     },
 
+    async fetchMyChangeRequests() {
+        const userId = Auth.getUser()?.id;
+        if (!userId) return [];
+        const { data, error } = await supabaseClient
+            .from('change_requests')
+            .select('*')
+            .eq('requested_by', userId)
+            .order('created_at', { ascending: false });
+        if (error) throw error;
+        return data || [];
+    },
+
     async insertChangeRequest(cr) {
         const { data, error } = await supabaseClient
             .from('change_requests')
@@ -388,11 +400,15 @@ const DB = {
             const data = await this._applyChange(entity, action, recordId, payload || {});
             return { queued: false, data };
         }
+        // Keep the record as it was when submitted so the reviewer can compare.
+        const before = (action === 'UPDATE' || action === 'DELETE') && recordId
+            ? await this._fetchRecord(entity, recordId) : null;
         const data = await this.insertChangeRequest({
             entity,
             action,
             record_id: action === 'CREATE' ? null : (recordId || null),
             payload: payload || {},
+            before_payload: before,
             summary: summary || '',
             status: 'PENDING',
             requested_by: Auth.getUser()?.id || null,

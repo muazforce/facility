@@ -36,6 +36,7 @@ test('superadmin routes all other supported changes directly; staff queues them'
     vm.runInContext(fs.readFileSync(path.join(root, 'js/data.js'), 'utf8') + '\nglobalThis.DB = DB;', context);
     context.DB._applyChange = async (...args) => { direct.push(args); return { id: 'saved' }; };
     context.DB.insertChangeRequest = async row => { queued.push(row); return row; };
+    context.DB._fetchRecord = async () => null;
     const operations = [['application', 'CREATE'], ['application', 'DELETE'], ['company', 'CREATE'], ['company', 'DELETE'],
         ['bank', 'CREATE'], ['bank', 'UPDATE'], ['bank', 'DELETE'], ['collateral', 'CREATE'], ['collateral', 'UPDATE'], ['collateral', 'DELETE']];
     for (const admin of [true, false]) {
@@ -98,7 +99,7 @@ test('staff creations await approval while superadmin creations appear immediate
         await page.getByRole('button', { name: 'Reject', exact: true }).click();
         await page.waitForFunction(() => requests[1].status === 'REJECTED');
         assert.equal(await page.evaluate(() => applications.length), 2);
-        await page.getByText('No pending changes.', { exact: false }).waitFor();
+        await page.getByText('No pending requests.', { exact: false }).waitFor();
     } finally { await browser.close(); }
 });
 
@@ -123,7 +124,8 @@ test('HOD review shows all changed values and supports reviewer decisions on des
                 { id: 'own', record_id: 'application-2', entity: 'application', action: 'UPDATE', status: 'PENDING', requested_by: 'reviewer',
                   summary: 'Own edit', payload: { notes: 'Own note' }, before_payload: { notes: 'Old' } },
                 ...[
-                    { entity: 'bank' }, { action: 'DELETE' },
+                    // Unsupported request types stay hidden (company edits, unknown entities).
+                    { entity: 'company' }, { entity: 'unknown' },
                     { status: 'APPROVED' }, { status: 'REJECTED' }, { record_id: null },
                     { payload: {} }, { payload: { notes: 'Same' }, before_payload: { notes: 'Same' } }
                 ].map((override, index) => ({ id: 'unrelated-' + index, record_id: 'application-3',
@@ -193,7 +195,7 @@ test('HOD review shows all changed values and supports reviewer decisions on des
         await page.waitForFunction(() => window.lastToast === 'Error approving: Review unavailable');
         assert.equal(await page.getByRole('button', { name: 'Approve', exact: true }).count(), 1);
         await page.evaluate(() => { requests.forEach(r => r.status = 'REJECTED'); return App.renderBosReview(document.getElementById('page-content')); });
-        assert.match(await page.locator('#page-content').innerText(), /No pending changes/);
+        assert.match(await page.locator('#page-content').innerText(), /No pending requests/);
         assert.deepEqual(errors, []);
     } finally {
         await browser.close();

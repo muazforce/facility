@@ -10,6 +10,7 @@ const App = {
         banks: { label: 'Banks & BFR', icon: 'building' },
         reports: { label: 'Reports', icon: 'bar-chart' },
         bos_review: { label: 'HOD Review', icon: 'clipboard' },
+        my_requests: { label: 'My Requests', icon: 'clipboard' },
         review_history: { label: 'Review History', icon: 'activity' },
         audit_trail: { label: 'Audit Trail', icon: 'activity' },
         collateral: { label: 'Collateral', icon: 'shield' },
@@ -72,7 +73,7 @@ const App = {
                     <nav class="sidebar-nav" id="sidebar-nav">
                         <div class="sidebar-nav-label">Main Menu</div>
                         ${Object.entries(this.pages)
-                            .filter(([key]) => (key !== 'users' || Auth.isSuperAdmin()) && (key !== 'bos_review' || Auth.isReviewer()))
+                            .filter(([key]) => (key !== 'users' || Auth.isSuperAdmin()) && (key !== 'bos_review' || Auth.isReviewer()) && (key !== 'my_requests' || !Auth.isSuperAdmin()))
                             .map(([key, p]) =>
                             `<div class="sidebar-nav-item" data-page="${key}">
                                 ${this.icons[p.icon]}
@@ -156,6 +157,7 @@ const App = {
                 case 'banks': await this.renderBanks(content); break;
                 case 'reports': await this.renderReports(content); break;
                 case 'bos_review': await this.renderBosReview(content); break;
+                case 'my_requests': await this.renderMyRequests(content, isCurrent); break;
                 case 'review_history': await this.renderReviewHistory(content); break;
                 case 'audit_trail': await this.renderAuditTrail(content, isCurrent); break;
                 case 'collateral': await this.renderCollaterals(content); break;
@@ -230,6 +232,8 @@ const App = {
             // HOD Review is only for accounts that can approve (super admin, HOD role, or staff ticked
             // "Can approve (HOD)"). The Settings toggles do not apply to this page.
             if (page === 'bos_review') return Auth.isReviewer();
+            // Everyone can follow the requests they submitted.
+            if (page === 'my_requests') return true;
             if (!this._pagePermissions) {
                 const data = await DB.fetchPagePermissions(Auth.getRole());
                 this._pagePermissions = {};
@@ -1192,7 +1196,7 @@ const App = {
             try {
                 const res = await DB.saveChange('application', 'DELETE', row.id, {},
                     `Delete application: ${row.company || '-'} — ${row.type_facility || '-'}`);
-                UI.showToast(res.queued ? 'Deletion submitted for HOD review' : 'Application deleted successfully', 'success');
+                UI.showToast(res.queued ? 'Deletion submitted for HOD review. Track it in My Requests.' : 'Application deleted successfully', 'success');
                 loadApps();
             } catch (err) {
                 UI.showToast('Error deleting: ' + err.message, 'error');
@@ -1440,7 +1444,7 @@ const App = {
                 const isEdit = !!editingId;
                 const summary = `${isEdit ? 'Edit' : 'New'} application: ${data.company || '-'} — ${data.type_facility || '-'}${data.bank ? ' (' + data.bank + ')' : ''}`;
                 const res = await DB.saveChange('application', isEdit ? 'UPDATE' : 'CREATE', editingId, data, summary, editingRow);
-                UI.showToast(res.unchanged ? 'No changes to submit' : res.queued ? 'Submitted for HOD review. Original data stays unchanged until approved.' : (isEdit ? 'Application updated successfully' : 'Application added successfully'), 'success');
+                UI.showToast(res.unchanged ? 'No changes to submit' : res.queued ? 'Submitted for HOD review. Original data stays unchanged until approved. Track it in My Requests.' : (isEdit ? 'Application updated successfully' : 'Application added successfully'), 'success');
                 UI.closeModal('modal-app');
                 loadApps();
             } catch (err) {
@@ -1628,7 +1632,7 @@ const App = {
                     if (!confirmed) return;
                     try {
                         const res = await DB.saveChange('company', 'DELETE', id, {}, `Delete company: ${company.name}`);
-                        UI.showToast(res.queued ? 'Company deletion submitted for HOD review' : 'Company deleted', 'success');
+                        UI.showToast(res.queued ? 'Company deletion submitted for HOD review. Track it in My Requests.' : 'Company deleted', 'success');
                         App.renderCompanies(el);
                     } catch (err) {
                         UI.showToast('Error deleting company: ' + err.message, 'error');
@@ -1654,7 +1658,7 @@ const App = {
                 try {
                     const res = await DB.saveChange('company', 'CREATE', null, { name: companyName }, `New company: ${companyName}`);
                     UI.closeModal('modal-add-company-page');
-                    UI.showToast(res.queued ? `Company "${companyName}" submitted for HOD review` : `Company "${companyName}" added`, 'success');
+                    UI.showToast(res.queued ? `Company "${companyName}" submitted for HOD review. Track it in My Requests.` : `Company "${companyName}" added`, 'success');
                     App.renderCompanies(el);
                 } catch (err) {
                     UI.showToast('Error adding company: ' + err.message, 'error');
@@ -1764,7 +1768,7 @@ const App = {
             if (!confirmed) return;
             try {
                 const res = await DB.saveChange('bank', 'DELETE', row.id, {}, `Delete bank: ${row.name}`);
-                UI.showToast(res.queued ? 'Bank deletion submitted for HOD review' : 'Bank deleted successfully', 'success');
+                UI.showToast(res.queued ? 'Bank deletion submitted for HOD review. Track it in My Requests.' : 'Bank deleted successfully', 'success');
                 App.renderBanks(el);
             } catch (err) {
                 UI.showToast('Error deleting bank: ' + err.message, 'error');
@@ -1782,7 +1786,7 @@ const App = {
             try {
                 const res = await DB.saveChange('bank', editingBankId ? 'UPDATE' : 'CREATE', editingBankId, data,
                     `${editingBankId ? 'Edit' : 'New'} bank: ${data.name || '-'}${data.bfr_current ? ' (BFR ' + data.bfr_current + '%)' : ''}`);
-                UI.showToast(res.queued ? 'Bank change submitted for HOD review' : (editingBankId ? 'Bank updated successfully' : 'Bank added successfully'), 'success');
+                UI.showToast(res.queued ? 'Bank change submitted for HOD review. Track it in My Requests.' : (editingBankId ? 'Bank updated successfully' : 'Bank added successfully'), 'success');
                 UI.closeModal('modal-bank');
                 App.renderBanks(el);
             } catch (err) {
@@ -2380,7 +2384,7 @@ const App = {
                     if (!confirmed) return;
                     try {
                         const res = await DB.saveChange('collateral', 'DELETE', id, {}, `Delete collateral: ${c.name}`);
-                        UI.showToast(res.queued ? 'Collateral deletion submitted for HOD review' : 'Collateral deleted', 'success');
+                        UI.showToast(res.queued ? 'Collateral deletion submitted for HOD review. Track it in My Requests.' : 'Collateral deleted', 'success');
                         App.renderCollaterals(el);
                     } catch (err) {
                         UI.showToast('Error: ' + err.message, 'error');
@@ -2419,7 +2423,7 @@ const App = {
                 try {
                     const res = await DB.saveChange('collateral', editingCollateralId ? 'UPDATE' : 'CREATE', editingCollateralId, data,
                         `${editingCollateralId ? 'Edit' : 'New'} collateral: ${data.name || '-'}`);
-                    UI.showToast(res.queued ? 'Collateral change submitted for HOD review' : (editingCollateralId ? 'Collateral updated' : 'Collateral added'), 'success');
+                    UI.showToast(res.queued ? 'Collateral change submitted for HOD review. Track it in My Requests.' : (editingCollateralId ? 'Collateral updated' : 'Collateral added'), 'success');
                     UI.closeModal('modal-collateral');
                     App.renderCollaterals(el);
                 } catch (err) {
@@ -2450,7 +2454,7 @@ const App = {
                 <div class="avatar-badge user-avatar-xl">${initial}</div>
                 <div class="settings-profile-info">
                     <div class="settings-profile-name">${email}</div>
-                    <div class="settings-profile-email" id="settings-role-label">${isSuperAdmin ? 'Super Administrator' : 'Staff Member'}</div>
+                    <div class="settings-profile-email" id="settings-role-label">${isSuperAdmin ? 'Super Administrator' : UI.escapeHtml(Auth.getRoleLabel())}</div>
                 </div>
                 <button class="btn-secondary" onclick="Auth.logout()">Sign Out</button>
             </div>
@@ -2776,6 +2780,33 @@ const App = {
         }
     },
 
+    // Request types the review page can apply (they match DB._applyChange).
+    reviewableActions: {
+        application: ['CREATE', 'UPDATE', 'DELETE'],
+        company: ['CREATE', 'DELETE'],
+        bank: ['CREATE', 'UPDATE', 'DELETE'],
+        collateral: ['CREATE', 'UPDATE', 'DELETE']
+    },
+
+    isReviewableRequest(cr) {
+        if (!(this.reviewableActions[cr.entity] || []).includes(cr.action)) return false;
+        if (cr.action !== 'CREATE' && !cr.record_id) return false;
+        if (cr.action === 'DELETE') return true;
+        return Object.entries(cr.payload || {}).some(([key, value]) =>
+            !['id', 'created_at', 'updated_at', 'type_facility_custom'].includes(key) &&
+            (cr.action === 'CREATE' || !cr.before_payload || JSON.stringify(value) !== JSON.stringify(cr.before_payload[key])));
+    },
+
+    entityLabels: { application: 'Application', company: 'Company', bank: 'Bank', collateral: 'Collateral' },
+
+    requestTitle(cr) {
+        const p = cr.payload || {}, b = cr.before_payload || {};
+        if (cr.entity === 'application') {
+            return `${p.company ?? b.company ?? 'Application'} · ${p.type_facility ?? b.type_facility ?? 'Facility'}`;
+        }
+        return `${this.entityLabels[cr.entity] || cr.entity} · ${p.name ?? b.name ?? cr.summary ?? ''}`;
+    },
+
     async renderBosReview(el) {
         App.approveChangeRequest = async (id) => {
             try {
@@ -2796,13 +2827,7 @@ const App = {
         const loadBos = async () => {
             const canReview = await Auth.canReviewChanges();
             const changes = await DB.fetchChangeRequests();
-            const pendingChanges = changes.filter(cr =>
-                cr.entity === 'application' && ['CREATE', 'UPDATE'].includes(cr.action) &&
-                cr.status === 'PENDING' && (cr.action === 'CREATE' || cr.record_id) &&
-                Object.entries(cr.payload || {}).some(([key, value]) =>
-                    !['id', 'created_at', 'updated_at', 'type_facility_custom'].includes(key) &&
-                    (cr.action === 'CREATE' || !cr.before_payload || JSON.stringify(value) !== JSON.stringify(cr.before_payload[key])))
-            );
+            const pendingChanges = changes.filter(cr => cr.status === 'PENDING' && this.isReviewableRequest(cr));
 
             const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
             const fieldLabels = {
@@ -2817,7 +2842,7 @@ const App = {
             const actionClass = { CREATE: 'done', UPDATE: 'progress', DELETE: 'declined' };
             const currencyKeys = ['total_requested', 'total_approved', 'total_offered'];
             const renderChangeFields = (cr) => {
-                if (cr.action === 'DELETE') return `<div class="bos-notes-box">This record will be permanently deleted.</div>`;
+                if (cr.action === 'DELETE') return `<div class="bos-notes-box">This ${esc((App.entityLabels[cr.entity] || cr.entity).toLowerCase())} record will be permanently deleted.</div>`;
                 const fmtVal = (k, v) => {
                     if (v === null || v === undefined || v === '') return '(empty)';
                     if (typeof v === 'boolean') return v ? 'Yes' : 'No';
@@ -2841,7 +2866,7 @@ const App = {
                     if (!fields.length) return '';
                     return `<div><div class="detail-section">${title}</div><div class="detail-grid">${fields.map(([k, v]) => `
                         <div class="review-change-field detail-group"><div class="detail-label">${esc(fieldLabels[k] || k.replace(/_/g, ' '))}</div>
-                        ${cr.action === 'UPDATE' ? `<div class="detail-value"><span>Original:</span> ${cr.before_payload ? esc(fmtVal(k, cr.before_payload[k])) : 'Not recorded; reject and resubmit this edit'}</div>` : ''}
+                        ${cr.action === 'UPDATE' && (cr.before_payload || cr.entity === 'application') ? `<div class="detail-value"><span>Original:</span> ${cr.before_payload ? esc(fmtVal(k, cr.before_payload[k])) : 'Not recorded; reject and resubmit this edit'}</div>` : ''}
                         <div class="detail-value">${cr.action === 'UPDATE' ? '<span>Proposed:</span> ' : ''}${esc(fmtVal(k, v))}</div></div>`).join('')}</div></div>`;
                 }).join('')}</div>`;
             };
@@ -2850,11 +2875,11 @@ const App = {
             <div class="module-header-bar">
                 <div class="module-title-wrap">
                     <h2>HOD Review</h2>
-                    <p>New applications and edits awaiting approval. New applications appear in Applications after approval; existing data stays unchanged until approved.</p>
+                    <p>Requests from staff awaiting approval: applications, companies, banks and collateral. Nothing changes until a request is approved.</p>
                 </div>
                 <div class="summary-pills-bar">
                     <div class="pill-stat">
-                        <span class="pill-stat-label">Pending Changes</span>
+                        <span class="pill-stat-label">Pending Requests</span>
                         <span class="pill-stat-val" style="color:var(--amber)">${pendingChanges.length}</span>
                     </div>
                     <button class="btn-secondary" id="btn-review-history">${this.icons.activity} Review History</button>
@@ -2863,12 +2888,12 @@ const App = {
 
             <div class="card" style="margin-bottom:24px">
                 <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
-                    <div class="card-header-title">Pending Applications and Edits</div>
+                    <div class="card-header-title">Pending Requests</div>
                     ${pendingChanges.length ? `<span class="badge hold"><span class="badge-dot"></span>${pendingChanges.length} awaiting approval</span>` : ''}
                 </div>
                 <div class="card-body">
                     ${pendingChanges.length === 0 ? `
-                        <p style="color:var(--text-3);font-size:13px;margin:0">No pending changes. New applications and edits will appear here after submission.</p>
+                        <p style="color:var(--text-3);font-size:13px;margin:0">No pending requests. New requests from staff will appear here after submission.</p>
                     ` : `
                         <div class="bos-card-grid">
                             ${pendingChanges.map(cr => `
@@ -2880,11 +2905,11 @@ const App = {
                                         </div>
                                         <span class="badge ${actionClass[cr.action] || 'pending'}"><span class="badge-dot"></span>${cr.action} ${esc(cr.entity)}</span>
                                     </div>
-                                    <div class="review-card-summary">${esc([
+                                    <div class="review-card-summary">${esc((cr.entity === 'application' ? [
                                         cr.payload?.company ?? cr.before_payload?.company,
                                         cr.payload?.name_facility ?? cr.before_payload?.name_facility,
                                         cr.payload?.bank ?? cr.before_payload?.bank
-                                    ].filter(Boolean).join(' · '))}</div>
+                                    ] : [cr.payload?.name ?? cr.before_payload?.name]).filter(Boolean).join(' · '))}</div>
                                     <div class="bos-card-actions">
                                         <button type="button" class="btn-secondary btn-sm" data-review-view aria-haspopup="dialog" aria-controls="review-details-${esc(cr.id)}">View</button>
                                         ${canReview && cr.requested_by !== Auth.getUser()?.id ? `
@@ -2893,10 +2918,10 @@ const App = {
                                         ` : `<span style="font-size:12px;color:var(--text-3)">Awaiting HOD approval</span>`}
                                     </div>
                                     <dialog id="review-details-${esc(cr.id)}" class="modal review-detail-modal" aria-labelledby="review-title-${esc(cr.id)}">
-                                        <div class="modal-header"><h2 id="review-title-${esc(cr.id)}">${esc(cr.payload?.company ?? cr.before_payload?.company ?? 'Application')} · ${esc(cr.payload?.type_facility ?? cr.before_payload?.type_facility ?? 'Facility')}</h2><button type="button" class="modal-close" data-review-close aria-label="Close application details">&times;</button></div>
+                                        <div class="modal-header"><h2 id="review-title-${esc(cr.id)}">${esc(App.requestTitle(cr))}</h2><button type="button" class="modal-close" data-review-close aria-label="Close application details">&times;</button></div>
                                         <div class="modal-body">
                                         ${renderChangeFields(cr)}
-                                        ${cr.record_id ? `<button type="button" class="btn-secondary btn-sm" data-view-date-history data-application-id="${esc(cr.record_id)}">View History</button>` : ''}
+                                        ${cr.record_id && cr.entity === 'application' && cr.action !== 'DELETE' ? `<button type="button" class="btn-secondary btn-sm" data-view-date-history data-application-id="${esc(cr.record_id)}">View History</button>` : ''}
                                         ${canReview && cr.requested_by !== Auth.getUser()?.id ? `<div class="form-group"><label for="review-note-${esc(cr.id)}">Review note (optional)</label><textarea id="review-note-${esc(cr.id)}" rows="2" placeholder="Reason or context for this decision"></textarea></div>` : ''}
                                         </div>
                                         <div class="modal-footer"><button type="button" class="btn-secondary" data-review-close>Close</button></div>
@@ -2931,6 +2956,70 @@ const App = {
         };
 
         await loadBos();
+    },
+
+    async renderMyRequests(el, isCurrent = () => true) {
+        const esc = value => UI.escapeHtml(String(value ?? ''));
+        el.innerHTML = '<p role="status">Loading your requests...</p>';
+        let requests;
+        try {
+            requests = await DB.fetchMyChangeRequests();
+        } catch (error) {
+            if (!isCurrent()) return;
+            el.innerHTML = `<div class="empty-state"><h3>Unable to load your requests</h3><p>${esc(error.message)}</p><button class="btn-secondary" id="my-requests-retry">Retry</button></div>`;
+            el.querySelector('button').onclick = () => this.renderMyRequests(el, isCurrent);
+            return;
+        }
+        if (!isCurrent()) return;
+        const statusInfo = {
+            PENDING: { badge: 'hold', label: 'Waiting for review' },
+            APPROVED: { badge: 'done', label: 'Approved' },
+            REJECTED: { badge: 'declined', label: 'Rejected' }
+        };
+        const actionLabel = { CREATE: 'Add', UPDATE: 'Edit', DELETE: 'Delete' };
+        const count = status => requests.filter(r => r.status === status).length;
+        let filter = '';
+        const render = () => {
+            const shown = filter ? requests.filter(r => r.status === filter) : requests;
+            el.querySelector('#my-requests-list').innerHTML = shown.length ? `<div class="bos-card-grid">${shown.map(cr => {
+                const info = statusInfo[cr.status] || { badge: 'pending', label: cr.status };
+                const reviewed = cr.status !== 'PENDING' && cr.reviewed_at;
+                return `<div class="bos-card my-request-card">
+                    <div class="bos-card-header">
+                        <div>
+                            <div class="bos-card-title">${esc(cr.summary || this.requestTitle(cr))}</div>
+                            <div class="bos-card-company">${esc(actionLabel[cr.action] || cr.action)} ${esc((this.entityLabels[cr.entity] || cr.entity).toLowerCase())} · sent ${esc(UI.formatDate(cr.created_at))}</div>
+                        </div>
+                        <span class="badge ${info.badge}"><span class="badge-dot"></span>${esc(info.label)}</span>
+                    </div>
+                    ${reviewed ? `<div class="bos-notes-box">${cr.status === 'APPROVED' ? 'Approved' : 'Rejected'} by <b>${esc(cr.reviewed_by_email || 'a reviewer')}</b> on ${esc(UI.formatDate(cr.reviewed_at))}${cr.review_notes ? `<div class="my-request-note"><span>Review note</span>${esc(cr.review_notes)}</div>` : ''}</div>`
+                        : cr.status === 'PENDING' ? '<div class="bos-notes-box">Not reviewed yet. The data stays unchanged until a HOD approves it.</div>' : ''}
+                </div>`;
+            }).join('')}</div>` : `<div class="empty-state"><h3>${requests.length ? 'No requests with this status' : 'No requests yet'}</h3><p>${requests.length ? 'Choose another status.' : 'Changes you submit for review will be listed here with their result.'}</p></div>`;
+        };
+        el.innerHTML = `
+            <div class="module-header-bar">
+                <div class="module-title-wrap">
+                    <h2>My Requests</h2>
+                    <p>Changes you submitted for HOD review and what happened to them</p>
+                </div>
+                <div class="summary-pills-bar">
+                    <div class="pill-stat"><span class="pill-stat-label">Waiting</span><span class="pill-stat-val" style="color:var(--amber)">${count('PENDING')}</span></div>
+                    <div class="pill-stat"><span class="pill-stat-label">Approved</span><span class="pill-stat-val" style="color:var(--green)">${count('APPROVED')}</span></div>
+                    <div class="pill-stat"><span class="pill-stat-label">Rejected</span><span class="pill-stat-val" style="color:var(--red)">${count('REJECTED')}</span></div>
+                </div>
+            </div>
+            <div class="filter-bar" style="margin-bottom:20px">
+                <select id="my-requests-filter" aria-label="Filter by status">
+                    <option value="">All requests</option>
+                    <option value="PENDING">Waiting for review</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+            </div>
+            <div id="my-requests-list"></div>`;
+        el.querySelector('#my-requests-filter').onchange = e => { filter = e.target.value; render(); };
+        render();
     },
 
     async renderAuditTrail(el, isCurrent = () => true) {
