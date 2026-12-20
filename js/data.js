@@ -35,13 +35,26 @@ const DB = {
         const rows = [];
         for (let offset = 0; ; offset += 500) {
             const { data, error } = await supabaseClient.from('application_date_history')
-                .select('id,field_name,previous_date,new_date,recorded_at,recorded_by_email,source,note')
-                .eq('application_id', id).order('recorded_at', { ascending: false })
+                .select('id,field_name,previous_date,new_date,recorded_at,recorded_by_email,source,note,edited_at,edited_by_email')
+                .eq('application_id', id).is('deleted_at', null).order('recorded_at', { ascending: false })
                 .order('id', { ascending: false }).range(offset, offset + 499);
             if (error) throw error;
             rows.push(...(data || []));
             if (!data || data.length < 500) return rows;
         }
+    },
+
+    // Superadmin only (enforced in the database). Editing/deleting the latest record also updates the application's current date.
+    async editApplicationDateHistory(id, newDate, note) {
+        const { error } = await supabaseClient.rpc('edit_application_date_history', { p_id: id, p_new_date: newDate || null, p_note: note || null });
+        if (error) throw error;
+        this._clearCache();
+    },
+
+    async deleteApplicationDateHistory(id) {
+        const { error } = await supabaseClient.rpc('delete_application_date_history', { p_id: id });
+        if (error) throw error;
+        this._clearCache();
     },
 
     async getApplication(id) {
@@ -719,6 +732,17 @@ const DB = {
         return data;
     },
 
+    async updateProfileReviewer(id, canReview) {
+        const { data, error } = await supabaseClient
+            .from('profiles')
+            .update({ can_review: !!canReview, updated_at: new Date().toISOString() })
+            .eq('id', id)
+            .select()
+            .single();
+        if (error) throw error;
+        return data;
+    },
+
     async createUser(email, password, role) {
         const tempClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
             auth: {
@@ -753,11 +777,11 @@ const DB = {
         return { id: user.id, email, role, needsConfirmation: !data.session };
     },
 
-    async fetchPagePermissions() {
+    async fetchPagePermissions(role = 'staff') {
         const { data, error } = await supabaseClient
             .from('page_permissions')
             .select('*')
-            .eq('role', 'staff');
+            .eq('role', role);
         if (error) throw error;
         return data || [];
     },

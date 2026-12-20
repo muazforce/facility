@@ -3,7 +3,9 @@ const Auth = {
     profile: null,
 
     async init() {
-        const { data: { session } } = await supabaseClient.auth.getSession();
+        const { data: { session: stored } } = await supabaseClient.auth.getSession();
+        this.idleExpired = !!stored && !(await IdleSession.checkStoredSession());
+        const session = this.idleExpired ? null : stored;
         this.session = session;
         if (session) {
             await this.loadProfile();
@@ -59,6 +61,8 @@ const Auth = {
     },
 
     async logout() {
+        IdleSession.stop();
+        IdleSession.clear();
         try {
             await supabaseClient.auth.signOut();
         } catch (_) { }
@@ -83,13 +87,25 @@ const Auth = {
         return this.profile?.role || 'staff';
     },
 
-    async canReviewChanges() {
+    // Same rule as public.can_review_application_edits() in add_hod_role.sql.
+    isReviewer() {
         if (!this.isAuthenticated()) return false;
-        if (this.isSuperAdmin()) return true;
-        const { data, error } = await supabaseClient.from('page_permissions')
-            .select('is_allowed').eq('role', this.getRole()).eq('page_key', 'bos_review').maybeSingle();
-        if (error) throw error;
-        return data?.is_allowed === true;
+        const role = this.getRole();
+        return role === 'super_admin' || role === 'hod' || (role === 'staff' && this.profile?.can_review === true);
+    },
+
+    async canReviewChanges() {
+        return this.isReviewer();
+    },
+
+    getRoleLabel() {
+        return Auth.roleLabel(this.getRole(), this.profile?.can_review);
+    },
+
+    roleLabel(role, canReview = false) {
+        if (role === 'super_admin') return 'Super Admin';
+        if (role === 'hod') return 'HOD';
+        return canReview ? 'Staff (HOD)' : 'Staff';
     },
 
     isSuperAdmin() {

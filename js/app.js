@@ -38,9 +38,10 @@ const App = {
     async init() {
         const session = await Auth.init();
         if (!session) {
-            window.location.href = 'landing.html';
+            window.location.href = Auth.idleExpired ? 'pages/login.html?reason=idle' : 'landing.html';
             return;
         }
+        IdleSession.start(() => { window.location.href = 'pages/login.html?reason=idle'; });
         this.renderShell();
         UI.initSidebar();
         // Use hash-based navigation exclusively to avoid double-navigation.
@@ -71,7 +72,7 @@ const App = {
                     <nav class="sidebar-nav" id="sidebar-nav">
                         <div class="sidebar-nav-label">Main Menu</div>
                         ${Object.entries(this.pages)
-                            .filter(([key]) => key !== 'users' || Auth.isSuperAdmin())
+                            .filter(([key]) => (key !== 'users' || Auth.isSuperAdmin()) && (key !== 'bos_review' || Auth.isReviewer()))
                             .map(([key, p]) =>
                             `<div class="sidebar-nav-item" data-page="${key}">
                                 ${this.icons[p.icon]}
@@ -84,7 +85,7 @@ const App = {
                             <div class="sidebar-user-avatar" id="user-avatar">${(Auth.getEmail()[0] || '?').toUpperCase()}</div>
                             <div class="sidebar-user-info">
                                 <div class="sidebar-user-name" id="user-name">${Auth.getEmail()}</div>
-                                <div class="sidebar-user-role" id="sidebar-user-role">${Auth.isSuperAdmin() ? 'Super Admin' : 'Staff'}</div>
+                                <div class="sidebar-user-role" id="sidebar-user-role">${Auth.getRoleLabel()}</div>
                             </div>
                         </div>
                     </div>
@@ -226,8 +227,11 @@ const App = {
 
     async isPageAllowed(page) {
         try {
+            // HOD Review is only for accounts that can approve (super admin, HOD role, or staff ticked
+            // "Can approve (HOD)"). The Settings toggles do not apply to this page.
+            if (page === 'bos_review') return Auth.isReviewer();
             if (!this._pagePermissions) {
-                const data = await DB.fetchPagePermissions();
+                const data = await DB.fetchPagePermissions(Auth.getRole());
                 this._pagePermissions = {};
                 data.forEach(p => { this._pagePermissions[p.page_key] = p.is_allowed; });
             }
@@ -1019,11 +1023,17 @@ const App = {
                         <div class="detail-grid">
                             <div class="detail-group"><div class="detail-label">Year</div><div class="detail-value">${row.year_application || '-'}</div></div>
                             <div class="detail-group"><div class="detail-label">Annual Review (Bank)</div><div class="detail-value">${row.annual_review || (row.date_updated ? new Date(row.date_updated).toLocaleDateString('en-GB', { month: 'long' }) + ' (Annual Review)' : '-')}</div></div>
-                            <div class="detail-group"><div class="detail-label">Date Doc Sent</div><div class="detail-value">${row.date_doc_sent ? UI.formatDate(row.date_doc_sent) : '-'}</div>${row.date_doc_sent_note ? `<p class="date-latest-note">${UI.escapeHtml(row.date_doc_sent_note)}</p>` : ''}</div>
-                            <div class="detail-group"><div class="detail-label">Last Follow-up Date</div><div class="detail-value">${row.date_followup ? UI.formatDate(row.date_followup) : '-'}</div>${row.date_followup_note ? `<p class="date-latest-note">${UI.escapeHtml(row.date_followup_note)}</p>` : ''}</div>
                             <div class="detail-group"><div class="detail-label">Last Updated</div><div class="detail-value">${row.date_updated ? UI.formatDate(row.date_updated) : '-'}</div></div>
                         </div>
-                        <button type="button" class="btn-secondary btn-sm" data-view-date-history>View History</button>
+                        <div class="detail-section date-track-section"><span>Follow-up & Documents</span><button type="button" class="btn-secondary btn-sm" data-view-date-history>View History</button></div>
+                        <div class="date-track-grid">
+                            ${[['date_followup', 'Last Follow-up', row.date_followup, row.date_followup_note],
+                               ['date_doc_sent', 'Doc Sent', row.date_doc_sent, row.date_doc_sent_note]].map(([field, label, value, note]) => `
+                            <div class="date-track-card date-track-card--${field === 'date_doc_sent' ? 'docsent' : 'followup'}">
+                                <div class="date-track-value"><span class="date-track-label">${label}</span>${value ? UI.formatDate(value) : 'Not set'}${value ? `<span class="date-track-ago">${UI.relativeDay(value)}</span>` : ''}</div>
+                                ${note ? `<p class="date-latest-note" title="${UI.escapeHtml(note)}">${UI.escapeHtml(note)}</p>` : ''}
+                            </div>`).join('')}
+                        </div>
                         ${row.category === 'PROPERTY' ? `
                         <div class="detail-section">Property</div>
                         <div class="detail-grid">
@@ -1092,7 +1102,16 @@ const App = {
                 </div>
             </div>`;
             document.body.appendChild(overlay);
-            overlay.querySelector('[data-view-date-history]').onclick = () => UI.openApplicationDateHistory(row.id, [row.company, row.name_facility || row.type_facility].filter(Boolean).join(' · '));
+            const historyTitle = [row.company, row.name_facility || row.type_facility, row.bank].filter(Boolean).join(' · ');
+            // After a superadmin edits/deletes history, refresh this view (current dates may have changed) and the list.
+            const historyOptions = { onChange: async () => {
+                const fresh = await DB.getApplication(row.id);
+                if (!overlay.isConnected) return;
+                overlay.remove();
+                openDetailModal(fresh);
+                loadApps().catch(() => {});
+            } };
+            overlay.querySelector('[data-view-date-history]').onclick = () => UI.openApplicationDateHistory(row.id, historyTitle, '', historyOptions);
             overlay.querySelectorAll('[data-view-bank-letter]').forEach(btn => {
                 btn.addEventListener('click', () => openCancellationLetter(decodeURIComponent(btn.dataset.viewBankLetter)));
             });
@@ -2456,8 +2475,12 @@ const App = {
             ${isSuperAdmin ? `
             <div class="card" style="margin-bottom:16px">
                 <div class="card-header"><div class="card-header-title">Page Access Permissions</div>
-                    <span style="font-size:11px;color:var(--text-muted)">Staff Role Visibility</span>
+                    <select id="admin-perm-role" aria-label="Role" style="width:auto;font-size:12px;padding:4px 28px 4px 8px">
+                        <option value="staff">Staff</option>
+                        <option value="hod">HOD</option>
+                    </select>
                 </div>
+                <p class="form-hint" style="margin:12px 24px 0">HOD Review is not listed here. Only accounts that can approve can open it: HOD, Super Admin, and Staff ticked "Can approve (HOD)" on the Users page.</p>
                 <div class="card-body" id="admin-page-permissions"></div>
             </div>
             <div class="card" style="margin-bottom:16px">
@@ -2560,8 +2583,10 @@ const App = {
                             <label for="new-user-role">Role</label>
                             <select id="new-user-role">
                                 <option value="staff">Staff</option>
+                                <option value="hod">HOD</option>
                                 <option value="super_admin">Super Admin</option>
                             </select>
+                            <p class="form-hint">HOD can approve or reject changes from staff. To let one staff member approve without changing their role, tick "Can approve (HOD)" in the list below.</p>
                         </div>
                         <button class="btn-primary" type="submit" id="btn-add-user">${this.icons.plus} Add User</button>
                     </form>
@@ -2591,7 +2616,7 @@ const App = {
                 const result = await DB.createUser(email, password, role);
                 UI.showToast(result.needsConfirmation
                     ? `User ${email} created. Confirmation email sent.`
-                    : `User ${email} created as ${role === 'super_admin' ? 'Super Admin' : 'Staff'}`, 'success');
+                    : `User ${email} created as ${Auth.roleLabel(role)}`, 'success');
                 e.target.reset();
                 await this.loadAdminUsers();
             } catch (err) {
@@ -2608,14 +2633,22 @@ const App = {
         try {
             const profiles = await DB.fetchProfiles();
             const container = document.getElementById('admin-user-list');
+            const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            const isSelf = p => p.id === Auth.getUser()?.id;
             container.innerHTML = profiles.map(p => `
-                <div class="admin-row">
+                <div class="admin-row" data-user-row="${esc(p.id)}">
                     <div class="admin-row-info">
-                        <div class="admin-row-name">${p.email || 'Unknown'}</div>
-                        <div class="admin-row-detail">ID: ${p.id.slice(0,8)}...</div>
+                        <div class="admin-row-name">${esc(p.email || 'Unknown')}</div>
+                        <div class="admin-row-detail">${esc(Auth.roleLabel(p.role, p.can_review))} · ID: ${esc(p.id.slice(0,8))}...</div>
                     </div>
-                    <select class="admin-role-select" data-user-id="${p.id}" ${p.id === Auth.getUser()?.id ? 'disabled' : ''}>
+                    <label class="admin-review-check" title="Staff with this tick can approve or reject other staff members' changes"
+                        style="${p.role === 'staff' ? '' : 'visibility:hidden'}">
+                        <input type="checkbox" class="admin-review-input" data-user-id="${esc(p.id)}" ${p.can_review ? 'checked' : ''} ${isSelf(p) ? 'disabled' : ''}>
+                        Can approve (HOD)
+                    </label>
+                    <select class="admin-role-select" data-user-id="${esc(p.id)}" aria-label="Role for ${esc(p.email || 'user')}" ${isSelf(p) ? 'disabled' : ''}>
                         <option value="staff" ${p.role === 'staff' ? 'selected' : ''}>Staff</option>
+                        <option value="hod" ${p.role === 'hod' ? 'selected' : ''}>HOD</option>
                         <option value="super_admin" ${p.role === 'super_admin' ? 'selected' : ''}>Super Admin</option>
                     </select>
                 </div>
@@ -2626,9 +2659,25 @@ const App = {
                     const role = e.target.value;
                     try {
                         await DB.updateProfileRole(userId, role);
-                        UI.showToast('User role updated to ' + role, 'success');
+                        UI.showToast('User role updated to ' + Auth.roleLabel(role), 'success');
+                        await this.loadAdminUsers();
                     } catch (err) {
                         UI.showToast('Error: ' + err.message, 'error');
+                        await this.loadAdminUsers();
+                    }
+                });
+            });
+            container.querySelectorAll('.admin-review-input:not([disabled])').forEach(cb => {
+                cb.addEventListener('change', async (e) => {
+                    const userId = e.target.dataset.userId;
+                    const canReview = e.target.checked;
+                    try {
+                        await DB.updateProfileReviewer(userId, canReview);
+                        UI.showToast(canReview ? 'This staff member can now approve changes' : 'Approval rights removed', 'success');
+                        await this.loadAdminUsers();
+                    } catch (err) {
+                        UI.showToast('Error: ' + err.message, 'error');
+                        e.target.checked = !canReview;
                     }
                 });
             });
@@ -2639,9 +2688,21 @@ const App = {
     },
 
     async loadAdminPagePermissions() {
+        const roleSelect = document.getElementById('admin-perm-role');
+        if (roleSelect && !roleSelect.dataset.bound) {
+            roleSelect.dataset.bound = '1';
+            roleSelect.addEventListener('change', () => this.loadAdminPagePermissions());
+        }
+        const role = roleSelect?.value || 'staff';
         try {
-            const perms = await DB.fetchPagePermissions();
+            const perms = (await DB.fetchPagePermissions(role))
+                .filter(p => p.page_key !== 'bos_review')
+                .sort((a, b) => Object.keys(this.pages).indexOf(a.page_key) - Object.keys(this.pages).indexOf(b.page_key));
             const container = document.getElementById('admin-page-permissions');
+            if (!perms.length) {
+                container.innerHTML = `<p style="font-size:13px;color:var(--text-muted)">No page settings for this role yet. Run add_hod_role.sql in Supabase.</p>`;
+                return;
+            }
             container.innerHTML = perms.map(p => {
                 const pageInfo = this.pages[p.page_key] || { label: p.page_key, icon: 'grid' };
                 return `
@@ -2877,7 +2938,7 @@ const App = {
         let filters = {};
         let version = 0;
         const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-        const label = value => String(value).replace(/_/g, ' ').toLowerCase().replace(/^./, char => char.toUpperCase());
+        const label = value => value === 'hod' ? 'HOD' : String(value).replace(/_/g, ' ').toLowerCase().replace(/^./, char => char.toUpperCase());
         const value = (item, present = true) => {
             if (!present) return '(not present)';
             if (item === null || item === undefined) return '(empty)';
@@ -2894,7 +2955,7 @@ const App = {
             <form id="audit-filters" class="audit-filters">
                 <div class="audit-primary-filters">
                 <label>User email<input name="actor_email" type="search" placeholder="Search by email..."></label>
-                <label>Entity<select name="entity"><option value="">All entities</option>${options(['application', 'company', 'bank', 'collateral', 'user_profile', 'page_permission', 'chart_setting', 'legacy_proposal'])}</select></label>
+                <label>Entity<select name="entity"><option value="">All entities</option>${options(['application', 'company', 'bank', 'collateral', 'user_profile', 'page_permission', 'chart_setting', 'legacy_proposal', 'date_history'])}</select></label>
                 <label>Action<select name="action"><option value="">All actions</option>${options(['SUBMITTED', 'APPROVED', 'REJECTED', 'RESTORED', 'CREATED', 'UPDATED', 'DELETED', 'REQUEST_UPDATED', 'REQUEST_DELETED'])}</select></label>
                 <div class="audit-filter-actions"><button class="btn-primary" type="submit">Search audit</button><button class="btn-secondary" type="reset">Clear filters</button></div>
                 </div>

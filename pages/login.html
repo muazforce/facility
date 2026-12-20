@@ -166,15 +166,20 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/supabase.js"></script>
+<script src="../js/idle.js"></script>
 <script>
   (async () => {
     const { data: { session } } = await supabaseClient.auth.getSession();
-    if (session) window.location.href = '../index.html';
+    if (session && await IdleSession.checkStoredSession()) window.location.href = '../index.html';
   })();
 
   const form     = document.getElementById('login-form');
   const btnLogin = document.getElementById('btn-login');
   const errorBox = document.getElementById('error-box');
+  if (new URLSearchParams(location.search).get('reason') === 'idle') {
+    errorBox.innerHTML = '<strong>You were signed out.</strong><span>There was no activity for 45 minutes. Sign in again to continue.</span>';
+    errorBox.style.display = 'block';
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -213,6 +218,7 @@
       return;
     }
 
+    IdleSession.markActive(true);
     window.location.href = '../index.html';
   });
 

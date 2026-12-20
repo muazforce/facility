@@ -114,18 +114,55 @@ test('date history imports audit, preserves baselines, follows review transactio
         assert.equal((await db.query('SELECT count(*)::int AS n FROM change_requests')).rows[0].n, requestCount);
         assert.equal((await history()).at(-1).new_date, '2026-11-28');
         assert.equal((await history()).at(-1).note, 'Superadmin follow-up');
+
+        // Superadmin edit/delete of individual history records.
+        await db.exec('RESET ROLE');
+        const editMigration = read('add_date_history_edit_delete.sql');
+        await db.exec(editMigration);
+        await db.exec(editMigration);
+        await login(hod);
+        const followups = async () => (await history()).filter(r => r.field_name === 'date_followup' && !r.deleted_at);
+        const appDates = async () => (await db.query(`SELECT date_followup::text AS d, date_followup_note AS n FROM applications WHERE id = '${app}'`)).rows[0];
+        const countBefore = (await history()).length;
+        const latestRow = (await followups()).at(-1);
+        const middleRow = (await followups()).at(-2);
+        await db.query('SELECT edit_application_date_history($1, $2, $3)', [middleRow.id, '2026-11-25', ' Fixed note ']);
+        let rows = await followups();
+        assert.equal(rows.at(-2).new_date, '2026-11-25');
+        assert.equal(rows.at(-2).note, 'Fixed note');
+        assert.ok(rows.at(-2).edited_at);
+        assert.equal(rows.at(-1).previous_date, '2026-11-25', 'next record follows the corrected date');
+        assert.deepEqual(await appDates(), { d: '2026-11-28', n: 'Superadmin follow-up' }, 'editing an older record leaves the current date');
+        await db.query('SELECT edit_application_date_history($1, $2, $3)', [latestRow.id, '2026-11-29', 'Latest fixed']);
+        assert.deepEqual(await appDates(), { d: '2026-11-29', n: 'Latest fixed' }, 'editing the latest record syncs the application');
+        assert.equal((await history()).length, countBefore, 'sync must not create a new history record');
+        await db.query('SELECT delete_application_date_history($1)', [latestRow.id]);
+        assert.deepEqual(await appDates(), { d: '2026-11-25', n: 'Fixed note' }, 'deleting the latest record restores the previous one');
+        assert.equal((await history()).length, countBefore, 'delete is soft');
+        assert.ok((await history()).find(r => r.id === latestRow.id).deleted_at);
+        await assert.rejects(db.query('SELECT delete_application_date_history($1)', [latestRow.id]), /already deleted/);
+        const audit = (await db.query("SELECT action FROM audit_events WHERE source_table = 'application_date_history' ORDER BY id")).rows.map(r => r.action);
+        assert.deepEqual(audit, ['HISTORY_EDITED', 'HISTORY_EDITED', 'HISTORY_DELETED']);
+        await db.exec('RESET ROLE');
+        await db.exec(`UPDATE applications SET date_followup = '2026-12-02' WHERE id = '${app}'`);
+        assert.equal((await history()).filter(r => r.application_id === app).length, countBefore + 1, 'normal updates are still captured after the migration');
+        await login(staff);
+        await assert.rejects(db.query('SELECT edit_application_date_history($1, $2, $3)', [middleRow.id, '2026-11-20', null]), /Only superadmin/);
+        await assert.rejects(db.query('SELECT delete_application_date_history($1)', [middleRow.id]), /Only superadmin/);
+        await assert.rejects(db.exec(`UPDATE application_date_history SET note = 'x'`), /permission denied/);
     } finally { await db.close(); }
 });
 
 test('history queries scope every page to one application and propagate failures', async () => {
     const calls = [];
     const query = {};
-    for (const name of ['select', 'eq', 'order']) query[name] = (...args) => { calls.push([name, ...args]); return query; };
+    for (const name of ['select', 'eq', 'is', 'order']) query[name] = (...args) => { calls.push([name, ...args]); return query; };
     query.range = async start => ({ data: start === 0 ? Array.from({ length: 500 }, (_, id) => ({ id })) : [{ id: 501 }] });
     const context = vm.createContext({ supabaseClient: { from: table => { assert.equal(table, 'application_date_history'); return query; } } });
     vm.runInContext(read('js/data.js') + '\nglobalThis.DB = DB;', context);
     assert.equal((await context.DB.fetchApplicationDateHistory('application-1')).length, 501);
     assert.equal(calls.filter(call => call[0] === 'eq' && call[1] === 'application_id' && call[2] === 'application-1').length, 2);
+    assert.equal(calls.filter(call => call[0] === 'is' && call[1] === 'deleted_at' && call[2] === null).length, 2, 'deleted records are hidden');
     query.range = async () => ({ error: new Error('Unavailable') });
     await assert.rejects(context.DB.fetchApplicationDateHistory('application-1'), /Unavailable/);
     assert.throws(() => context.DB._filterApplicationPayload({ date_followup_note: 'Do not lose this note' }, { id: 'old-schema' }), /Date notes are not enabled/);
@@ -143,22 +180,27 @@ test('date history displays old and latest dates, escapes data, and supports emp
         ] };` });
         await page.addScriptTag({ path: path.join(root, 'js/ui.js') });
         await page.evaluate(() => UI.renderApplicationDateHistory(document.querySelector('#history'), 'app'));
-        assert.equal(await page.locator('details[open]').count(), 0);
-        await page.locator('summary').first().focus();
-        await page.keyboard.press('Enter');
-        await page.locator('summary').nth(1).click();
-        assert.match(await page.locator('#history').innerText(), /22 Nov 2026 → 26 Nov 2026/);
-        assert.match(await page.locator('#history').innerText(), /History tracking started/);
+        assert.match(await page.locator('#history').innerText(), /from 22 Nov 2026\s*\+4d/);
+        assert.match(await page.locator('#history').innerText(), /Existing date when tracking started/);
+        assert.equal(await page.locator('[data-history-edit]').count(), 0, 'edit is hidden unless allowed');
         assert.match(await page.locator('#history').innerText(), /Meeting with bank. Waiting for documents./);
+        assert.match(await page.locator('#history').innerText(), /reviewer@example.com/);
         assert.equal(await page.locator('img').count(), 0);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        await page.getByLabel('Record type').selectOption('date_doc_sent');
-        assert.equal(await page.locator('summary').count(), 1);
-        assert.match(await page.locator('summary').innerText(), /Doc Sent/);
-        await page.getByLabel('Record type').selectOption('date_followup');
-        assert.equal(await page.locator('summary').count(), 1);
-        assert.match(await page.locator('summary').innerText(), /Follow-up/);
-        await page.getByLabel('Record type').selectOption('');
+        const tabs = page.getByRole('group', { name: 'Record type' });
+        await tabs.getByRole('button', { name: /Doc Sent/ }).click();
+        assert.equal(await page.locator('.date-history-item').count(), 1);
+        assert.match(await page.locator('.date-history-item').innerText(), /Doc Sent/);
+        await tabs.getByRole('button', { name: /Follow-up/ }).click();
+        assert.equal(await page.locator('.date-history-item').count(), 1);
+        assert.match(await page.locator('.date-history-item').innerText(), /Follow-up/);
+        await tabs.getByRole('button', { name: /All/ }).click();
+        assert.equal(await page.locator('.date-history-item').count(), 2);
+        await page.getByLabel('Search notes').fill('waiting for documents');
+        assert.equal(await page.locator('.date-history-item').count(), 1);
+        await page.getByLabel('Search notes').fill('nothing matches');
+        await page.getByText('No records match this filter.').waitFor();
+        await page.getByLabel('Search notes').fill('');
         await page.screenshot({ path: path.join(require('node:os').tmpdir(), 'facility-date-history-mobile.png'), fullPage: true });
         await page.evaluate(async () => { DB.fetchApplicationDateHistory = async () => { throw new Error('Missing table'); }; await UI.renderApplicationDateHistory(document.querySelector('#history'), 'app'); });
         await page.getByRole('alert').waitFor();
@@ -186,15 +228,13 @@ test('date history displays old and latest dates, escapes data, and supports emp
         assert.match(await page.locator('.modal-overlay.open').innerText(), /Working capital facility\s+Legacy background/);
         assert.equal(await page.locator('.modal-overlay.open script').count(), 0);
         assert.equal(await page.evaluate(() => window.historyApplicationId), undefined);
-        assert.equal(await page.locator('.date-history-records').count(), 0);
+        assert.equal(await page.locator('.date-history-timeline').count(), 0);
         assert.match(await page.locator('.modal-overlay.open').innerText(), /Meeting on 26/);
         await page.getByRole('button', { name: 'View History', exact: true }).click();
         const historyDialog = page.getByRole('dialog', { name: 'Date History', exact: true });
-        await historyDialog.locator('summary').waitFor();
+        await historyDialog.locator('.date-history-item').waitFor();
         assert.equal(await page.evaluate(() => window.historyApplicationId), 'application-1');
-        assert.equal(await historyDialog.locator('details[open]').count(), 0);
-        await historyDialog.locator('summary').click();
-        assert.match(await historyDialog.innerText(), /22 Nov 2026 → 26 Nov 2026/);
+        assert.match(await historyDialog.innerText(), /from 22 Nov 2026/);
         await page.screenshot({ path: path.join(require('node:os').tmpdir(), 'facility-date-history-popup.png') });
         await page.keyboard.press('Escape');
         assert.equal(await page.getByRole('dialog', { name: 'Date History', exact: true }).count(), 0);
@@ -203,9 +243,10 @@ test('date history displays old and latest dates, escapes data, and supports emp
         await page.getByRole('dialog', { name: 'Date History', exact: true }).getByRole('button', { name: 'Close', exact: true }).click();
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.getByRole('button', { name: 'View History', exact: true }).click();
-        await historyDialog.locator('summary').waitFor();
+        await historyDialog.locator('.date-history-item').waitFor();
         await page.screenshot({ path: path.join(require('node:os').tmpdir(), 'facility-date-history-desktop.png') });
         await historyDialog.getByRole('button', { name: 'Close date history' }).click();
+        assert.equal(await page.locator('.date-track-card button').count(), 0, 'only one View History button');
         await page.getByRole('button', { name: 'Close', exact: true }).click();
         await page.getByTitle('Edit', { exact: true }).click();
         assert.equal(await page.locator('#app-form [name="notes"]').count(), 0);
@@ -229,5 +270,39 @@ test('date history displays old and latest dates, escapes data, and supports emp
         await page.getByRole('button', { name: 'Add Application', exact: true }).click();
         assert.equal(await page.getByLabel('Follow-up note', { exact: true }).inputValue(), '');
         assert.equal(await page.getByLabel('Document sent note', { exact: true }).inputValue(), '');
+    } finally { await browser.close(); }
+});
+
+test('superadmin can edit and delete a history record from the popup', async () => {
+    const browser = await chromium.launch();
+    try {
+        const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+        await page.setContent('<main id="history"></main>');
+        await page.addStyleTag({ path: path.join(root, 'css/style.css') });
+        await page.addScriptTag({ content: `let rows = [
+            { id: 2, field_name:'date_followup', previous_date:'2026-11-22', new_date:'2026-11-26', source:'change', recorded_at:'2026-11-26T02:00:00Z', note:'Old note' },
+            { id: 1, field_name:'date_followup', previous_date:null, new_date:'2026-11-22', source:'baseline', recorded_at:'2026-11-20T02:00:00Z' }];
+            window.calls = [];
+            const DB = { fetchApplicationDateHistory: async () => rows.map(r => ({ ...r })),
+                editApplicationDateHistory: async (id, d, n) => { calls.push(['edit', id, d, n]); rows = rows.map(r => r.id === id ? { ...r, new_date: d, note: n, edited_at: '2026-12-01T02:00:00Z' } : r); },
+                deleteApplicationDateHistory: async id => { calls.push(['delete', id]); rows = rows.filter(r => r.id !== id); } };` });
+        await page.addScriptTag({ path: path.join(root, 'js/ui.js') });
+        await page.evaluate(() => UI.renderApplicationDateHistory(document.querySelector('#history'), 'app', '', { canEdit: true, onChange: () => { window.changed = (window.changed || 0) + 1; } }));
+        await page.getByRole('button', { name: 'Edit record' }).first().click();
+        await page.getByLabel('Date', { exact: true }).fill('2026-11-27');
+        await page.getByLabel('Note', { exact: true }).fill('Corrected note');
+        await page.screenshot({ path: path.join(require('node:os').tmpdir(), 'facility-date-history-edit.png'), fullPage: true });
+        await page.getByRole('button', { name: 'Save' }).click();
+        await page.getByText('Corrected note').waitFor();
+        assert.deepEqual(await page.evaluate(() => window.calls[0]), ['edit', 2, '2026-11-27', 'Corrected note']);
+        assert.match(await page.locator('#history').innerText(), /27 Nov 2026[\s\S]*edited/);
+        await page.getByRole('button', { name: 'Delete record' }).first().click();
+        await page.getByRole('button', { name: 'Cancel' }).click();
+        assert.equal(await page.locator('.date-history-item').count(), 2, 'cancel keeps the record');
+        await page.getByRole('button', { name: 'Delete record' }).first().click();
+        await page.getByRole('button', { name: 'Delete', exact: true }).click();
+        await page.waitForFunction(() => document.querySelectorAll('.date-history-item').length === 1);
+        assert.deepEqual(await page.evaluate(() => window.calls[1]), ['delete', 2]);
+        assert.equal(await page.evaluate(() => window.changed), 2);
     } finally { await browser.close(); }
 });

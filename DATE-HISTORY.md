@@ -8,10 +8,20 @@ Each date has its own optional note in the application form. Changing a date cle
 
 Superadmin updates, including date and note changes, are saved immediately without HOD review. Their date history is recorded immediately by the same database trigger. The approval requirement below applies to other roles.
 
-View Application shows the latest dates and their notes. View History opens a separate popup from either the application or HOD edit review. Records are newest first, with Doc Sent / Follow-up filters and collapsed note previews; selecting a record reveals its full note and recording details. History is fetched only when opened. Updating either date records its previous value, new value, recording time and the account that committed the change. For reviewed updates that account is the approving HOD. Pending and rejected proposals do not change this history. Clearing a date and restoring a previous date are recorded too.
+View Application has a "Follow-up & Documents" section with a card for the last follow-up and the doc sent date, each showing how many days ago it was, its latest note, and a shortcut that opens the history already filtered to that date. View History (in that section or in the HOD edit review) opens a popup timeline, newest first: All / Follow-up / Doc Sent tabs with counts, a search box for notes or user email, and for each record the date, what changed (e.g. "from 22 Nov 2026 +4d", "Note updated", "Cleared"), the note (long notes collapse with "Show more"), and who recorded it and when (SGT). History is fetched only when opened. Updating either date records its previous value, new value, recording time and the account that committed the change. For reviewed updates that account is the approving HOD. Pending and rejected proposals do not change this history. Clearing a date and restoring a previous date are recorded too.
 
-The database trigger saves history in the same transaction as the application change. Clients cannot insert, alter or delete history. History reads follow the application's row access. Deleted applications retain their history in the database, but it is not exposed to clients while the application is absent.
+The database trigger saves history in the same transaction as the application change. Clients cannot insert, alter or delete history directly; only the superadmin functions described below can edit or soft-delete a record. History reads follow the application's row access. Deleted applications retain their history in the database, but it is not exposed to clients while the application is absent.
 
 At installation, existing committed date changes are imported from `audit_events` if available. Otherwise the current date is saved as an explicitly labelled baseline; its recording time is installation time, not a claimed meeting date. Dates overwritten before auditing started cannot be recovered by this migration.
 
 Verify with two accounts: submit a follow-up change from 22 to 26, confirm the old date remains pending review, approve from the other account, then open Date History to see 22 → 26. Rejection must leave history unchanged.
+
+## Edit / delete history records (superadmin)
+
+Run `add_date_history_edit_delete.sql` in Supabase SQL Editor after `add_application_date_history.sql`. It is transactional and safe to rerun. Until it is run, the history popup will show "Date history is unavailable" because the app now hides deleted records using the new `deleted_at` column.
+
+- Only superadmin sees the edit (pencil) and delete (bin) buttons on each record, and the database functions `edit_application_date_history` / `delete_application_date_history` reject everyone else. Other users still cannot change the table directly.
+- Edit changes the record's date and note and marks it "edited" (who/when on hover). The next record's "from" date is adjusted to stay consistent.
+- Delete is a soft delete: the record is hidden from history but kept in the table (`deleted_at`, `deleted_by_email`).
+- If the edited/deleted record is the newest one for that date, the application's current Last Follow-up / Doc Sent date and note are synced to match (after delete: the previous record, or empty if none). This sync does not create a new history record.
+- Every edit/delete is written to the Audit Trail (entity `date_history`, actions `HISTORY_EDITED` / `HISTORY_DELETED`) when the audit trail is installed.
