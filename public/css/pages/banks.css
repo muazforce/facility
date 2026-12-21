@@ -1,0 +1,68 @@
+.bfr-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.bfr-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.bfr-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-md);
+}
+
+.bfr-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bfr-card-bank-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.bfr-rate-display {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bfr-rate-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.bfr-rate-prev {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.bfr-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-2);
+}
+
+@media (max-width: 600px) {
+  .bfr-card-grid {
+    grid-template-columns: 1fr;
+  }
+}

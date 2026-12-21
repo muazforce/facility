@@ -2,17 +2,19 @@
   "name": "fm-data",
   "version": "1.0.0",
   "description": "FM Data Facilities Dashboard",
-  "main": "index.html",
   "scripts": {
-    "test": "playwright test",
-    "test:headed": "playwright test --headed",
-    "serve": "http-server -p 8080 -c-1"
+    "start": "http-server public -p 8080 -c-1",
+    "test": "node --test \"tests/unit/*.test.cjs\"",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.40.0",
     "dotenv": "^16.4.5",
     "http-server": "^14.1.1",
     "lighthouse": "^13.4.1",
     "playwright-lighthouse": "^4.0.0"
-  }
+  },
+  "private": true
 }

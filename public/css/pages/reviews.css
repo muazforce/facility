@@ -1,0 +1,115 @@
+.bos-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.bos-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+
+.bos-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-md);
+}
+
+.bos-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bos-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-1);
+  line-height: 1.3;
+}
+
+.bos-card-company {
+  font-size: 12.5px;
+  color: var(--text-2);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bos-notes-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.my-request-note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.my-request-note span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--text-3);
+  margin-bottom: 2px;
+}
+
+.bos-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-2);
+}
+
+@media (max-width: 600px) {
+  .bos-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.review-change-fields {
+    display: grid;
+    gap: 12px;
+    padding: 12px 0;
+    font-size: 13px;
+    color: var(--text-1, #0f172a);
+}
+.review-change-field {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.review-change-field strong {
+    display: block;
+    margin-bottom: 4px;
+}
+.review-change-field span {
+    font-weight: 600;
+}
+
+.review-card-summary { margin:12px 0; color:var(--text-2); font-size:13px; overflow-wrap:anywhere; }
+.review-detail-modal { margin:auto; border:0; max-width:700px; width:calc(100% - 32px); transform:none; color:var(--text-1); }
+.review-detail-modal::backdrop { background:rgba(15,23,42,.5); }
+.review-detail-modal .modal-header h2 { overflow-wrap:anywhere; min-width:0; }
+.review-detail-modal .modal-close { flex-shrink:0; }
+.review-detail-modal .detail-label { color:var(--text-2); }
+.review-detail-modal :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media(max-width:600px) { .review-detail-modal .detail-grid { grid-template-columns:1fr; } }

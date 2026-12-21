@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Manual Pengguna FM Data</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1e293b; margin: 0; }
+  h1, h2, h3 { color: #0f172a; line-height: 1.25; }
+  h1 { font-size: 22pt; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 3px solid #2563eb; page-break-before: always; }
+  h2 { font-size: 14pt; margin: 8mm 0 3mm; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; page-break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ol, ul { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.5mm; }
+  .ui { display: inline-block; padding: 0 1.6mm; border: 1px solid #cbd5e1; border-radius: 1.2mm; background: #f1f5f9; font-size: 9.5pt; font-weight: 600; color: #0f172a; white-space: nowrap; }
+  figure { margin: 3mm 0 5mm; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #cbd5e1; border-radius: 2mm; display: block; }
+  figure.half img { width: 62%; margin: 0 auto; }
+  figcaption { font-size: 9pt; color: #64748b; margin-top: 1.5mm; text-align: center; }
+  .box { border-left: 4px solid #2563eb; background: #eff6ff; padding: 3mm 4mm; margin: 3mm 0 4mm; border-radius: 0 2mm 2mm 0; page-break-inside: avoid; }
+  .box.warn { border-color: #d97706; background: #fffbeb; }
+  .box.ok { border-color: #16a34a; background: #f0fdf4; }
+  .box b.t { display: block; margin-bottom: 1mm; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 9.5pt; page-break-inside: auto; }
+  th, td { border: 1px solid #cbd5e1; padding: 1.8mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+  tr { page-break-inside: avoid; }
+  .yes { color: #15803d; font-weight: 600; }
+  .no { color: #b91c1c; }
+  .role { display: inline-block; font-size: 8.5pt; font-weight: 700; padding: .4mm 2mm; border-radius: 3mm; margin-left: 2mm; vertical-align: middle; }
+  .r-all { background: #e2e8f0; color: #334155; }
+  .r-staff { background: #dbeafe; color: #1d4ed8; }
+  .r-hod { background: #fef3c7; color: #92400e; }
+  .r-admin { background: #fee2e2; color: #b91c1c; }
+
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .logo { display: flex; align-items: center; gap: 4mm; }
+  .cover .logo span { width: 16mm; height: 16mm; border-radius: 3mm; background: #2563eb; color: #fff; font-weight: 700; font-size: 15pt; display: flex; align-items: center; justify-content: center; }
+  .cover .logo b { font-size: 16pt; }
+  .cover h0 { display: block; font-size: 34pt; font-weight: 700; line-height: 1.1; color: #0f172a; margin: 0 0 5mm; }
+  .cover .sub { font-size: 13pt; color: #475569; max-width: 140mm; }
+  .cover .meta { font-size: 10pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 4mm; }
+  .toc { columns: 2; column-gap: 10mm; font-size: 10pt; }
+  .toc a { color: #1e293b; text-decoration: none; }
+  .toc .p { font-weight: 700; margin-top: 3mm; break-after: avoid; }
+  .toc div { margin-bottom: 1mm; break-inside: avoid; }
+  .toc .s { padding-left: 5mm; }
+  .first h1 { page-break-before: auto; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="logo"><span>FM</span><b>FM Data</b></div>
+  <div>
+    <h0>Manual Pengguna<br>Sistem FM Data</h0>
+    <p class="sub">Panduan langkah demi langkah untuk Staff, HOD dan Super Admin. Ditulis untuk pengguna yang tidak berlatar belakang IT.</p>
+  </div>
+  <div class="meta">Versi 1.0 &middot; Disember 2026<br>Nama dan data dalam gambar skrin ialah contoh sahaja.</div>
+</section>
+
+<section class="first">
+<h1 style="page-break-before: always">Kandungan</h1>
+<div class="toc">
+  <div class="p"><a href="#b1">1. Kenali sistem</a></div>
+  <div class="s"><a href="#b1-1">1.1 Apa itu FM Data</a></div>
+  <div class="s"><a href="#b1-2">1.2 Jenis pengguna</a></div>
+  <div class="s"><a href="#b1-3">1.3 Istilah yang perlu tahu</a></div>
+  <div class="s"><a href="#b1-4">1.4 Maksud setiap status</a></div>
+  <div class="p"><a href="#b2">2. Asas untuk semua pengguna</a></div>
+  <div class="s"><a href="#b2-1">2.1 Log masuk</a></div>
+  <div class="s"><a href="#b2-2">2.2 Kenali skrin utama</a></div>
+  <div class="s"><a href="#b2-3">2.3 Skrin "Under Development"</a></div>
+  <div class="s"><a href="#b2-4">2.4 Log keluar</a></div>
+  <div class="p"><a href="#b3">3. Panduan Staff</a></div>
+  <div class="s"><a href="#b3-1">3.1 Dashboard</a></div>
+  <div class="s"><a href="#b3-2">3.2 Cari permohonan</a></div>
+  <div class="s"><a href="#b3-3">3.3 Tambah permohonan baharu</a></div>
+  <div class="s"><a href="#b3-4">3.4 Lihat butiran permohonan</a></div>
+  <div class="s"><a href="#b3-5">3.5 Kemas kini permohonan</a></div>
+  <div class="s"><a href="#b3-6">3.6 Rekod follow-up dan dokumen dihantar</a></div>
+  <div class="s"><a href="#b3-7">3.7 Lihat sejarah follow-up</a></div>
+  <div class="s"><a href="#b3-8">3.8 Status yang perlukan maklumat tambahan</a></div>
+  <div class="s"><a href="#b3-9">3.9 Semak status kelulusan anda</a></div>
+  <div class="s"><a href="#b3-10">3.10 Attachments</a></div>
+  <div class="s"><a href="#b3-11">3.11 Companies</a></div>
+  <div class="s"><a href="#b3-12">3.12 Banks &amp; BFR</a></div>
+  <div class="s"><a href="#b3-13">3.13 Collateral</a></div>
+  <div class="s"><a href="#b3-14">3.14 Reports</a></div>
+  <div class="p"><a href="#b4">4. Panduan HOD (penyemak)</a></div>
+  <div class="s"><a href="#b4-1">4.1 Semak dan luluskan perubahan</a></div>
+  <div class="s"><a href="#b4-2">4.2 Tolak perubahan</a></div>
+  <div class="s"><a href="#b4-3">4.3 Review History</a></div>
+  <div class="p"><a href="#b5">5. Panduan Super Admin</a></div>
+  <div class="s"><a href="#b5-1">5.1 Apa yang berbeza untuk Super Admin</a></div>
+  <div class="s"><a href="#b5-2">5.2 Betulkan atau padam rekod follow-up</a></div>
+  <div class="s"><a href="#b5-3">5.3 Padam permohonan</a></div>
+  <div class="s"><a href="#b5-4">5.4 Urus syarikat, bank dan collateral</a></div>
+  <div class="s"><a href="#b5-5">5.5 Urus pengguna (Users)</a></div>
+  <div class="s"><a href="#b5-6">5.6 Kawal akses page (Settings)</a></div>
+  <div class="s"><a href="#b5-7">5.7 Restore keputusan HOD</a></div>
+  <div class="s"><a href="#b5-8">5.8 Audit Trail</a></div>
+  <div class="s"><a href="#b5-9">5.9 Export data</a></div>
+  <div class="p"><a href="#b6">6. Soalan lazim</a></div>
+</div>
+</section>
+
+<section>
+<h1 id="b1">1. Kenali sistem</h1>
+
+<h2 id="b1-1">1.1 Apa itu FM Data</h2>
+<p>FM Data ialah sistem untuk merekod dan menjejak permohonan kemudahan pembiayaan bank (facility) bagi setiap syarikat dalam kumpulan. Setiap permohonan menyimpan bank yang terlibat, jenis kemudahan, jumlah yang dipohon dan diluluskan, status terkini, serta catatan follow-up dengan bank.</p>
+<p>Sistem ini dibuka melalui pelayar web (Chrome, Edge atau Firefox). Anda tidak perlu memasang apa-apa perisian. Hanya perlukan alamat sistem, email dan kata laluan yang diberi oleh pentadbir.</p>
+
+<h2 id="b1-2">1.2 Jenis pengguna</h2>
+<p>Apa yang anda boleh buat bergantung pada jenis akaun anda. Sepanjang manual ini, setiap bahagian ditanda dengan label seperti di bawah supaya anda tahu bahagian mana yang berkaitan.</p>
+<table>
+  <tr><th style="width:24%">Jenis pengguna</th><th>Siapa</th><th>Ringkasan</th></tr>
+  <tr><td><span class="role r-staff">STAFF</span></td><td>Pegawai yang mengurus permohonan harian.</td><td>Tambah dan kemas kini permohonan, rekod follow-up. Setiap perubahan dihantar kepada HOD untuk kelulusan dahulu.</td></tr>
+  <tr><td><span class="role r-hod">HOD</span></td><td>Ketua yang menyemak kerja staff. Akaun dengan role HOD, atau akaun Staff yang ditanda <b>Can approve (HOD)</b>. Di bawah menu sisi, akaun bertanda dipaparkan sebagai "Staff (HOD)".</td><td>Luluskan atau tolak permohonan baharu dan perubahan yang dihantar oleh staff.</td></tr>
+  <tr><td><span class="role r-admin">SUPER ADMIN</span></td><td>Pentadbir sistem.</td><td>Semua kuasa. Perubahan terus berkuat kuasa tanpa kelulusan. Urus pengguna, akses page, data induk dan Audit Trail.</td></tr>
+</table>
+
+<h3>Siapa boleh buat apa</h3>
+<table>
+  <tr><th>Tugas</th><th>Staff</th><th>HOD</th><th>Super Admin</th></tr>
+  <tr><td>Lihat Dashboard, Applications, Companies, Banks, Collateral, Reports</td><td class="yes">Ya</td><td class="yes">Ya</td><td class="yes">Ya</td></tr>
+  <tr><td>Tambah atau kemas kini permohonan</td><td>Ya, perlu kelulusan HOD</td><td>Ya, perlu kelulusan HOD lain</td><td class="yes">Ya, terus berkuat kuasa</td></tr>
+  <tr><td>Rekod follow-up dan dokumen dihantar</td><td>Ya, perlu kelulusan HOD</td><td>Ya, perlu kelulusan HOD lain</td><td class="yes">Ya, terus berkuat kuasa</td></tr>
+  <tr><td>Lulus atau tolak perubahan staff</td><td class="no">Tidak</td><td class="yes">Ya (kecuali kerja sendiri)</td><td class="yes">Ya</td></tr>
+  <tr><td>Betulkan atau padam rekod sejarah follow-up</td><td class="no">Tidak</td><td class="no">Tidak</td><td class="yes">Ya</td></tr>
+  <tr><td>Padam permohonan, ubah syarikat, bank dan collateral</td><td>Ya, perlu kelulusan HOD</td><td>Ya, perlu kelulusan HOD lain</td><td class="yes">Ya, terus berkuat kuasa</td></tr>
+  <tr><td>Jejak status perubahan sendiri (My Requests)</td><td class="yes">Ya</td><td class="yes">Ya</td><td>Tidak perlu</td></tr>
+  <tr><td>Restore keputusan HOD, Users, Settings, Audit Trail</td><td class="no">Tidak</td><td class="no">Tidak</td><td class="yes">Ya</td></tr>
+</table>
+<div class="box"><b class="t">Nota</b><p>Super Admin boleh membuka atau menutup akses page untuk Staff dan HOD secara berasingan (lihat 5.6). Jadi page yang anda nampak mungkin sedikit berbeza daripada jadual di atas. Page <span class="ui">HOD Review</span> hanya muncul di menu untuk akaun yang boleh meluluskan, iaitu role HOD, Super Admin, atau Staff yang ditanda Can approve (HOD) (lihat 5.5).</p></div>
+
+<h2 id="b1-3">1.3 Istilah yang perlu tahu</h2>
+<p>Skrin sistem menggunakan Bahasa Inggeris. Jadual ini menerangkan perkataan yang paling kerap anda jumpa.</p>
+<table>
+  <tr><th style="width:30%">Istilah di skrin</th><th>Maksud</th></tr>
+  <tr><td>Application</td><td>Satu permohonan kemudahan pembiayaan oleh satu syarikat kepada satu bank.</td></tr>
+  <tr><td>Type of Facility</td><td>Jenis kemudahan, contohnya Term Loan, Overdraft atau Trade Financing.</td></tr>
+  <tr><td>Name of Facility</td><td>Nama produk yang diberi oleh bank, contohnya Term Financing-i.</td></tr>
+  <tr><td>BFR</td><td>Base Financing Rate, iaitu kadar asas bank dalam peratus.</td></tr>
+  <tr><td>Profit Rate</td><td>Kadar keuntungan yang ditawarkan, contohnya BFR + 1%.</td></tr>
+  <tr><td>Collateral</td><td>Cagaran untuk kemudahan, contohnya hartanah, simpanan tetap (FD) atau jaminan SJPP.</td></tr>
+  <tr><td>Tenure</td><td>Tempoh pembiayaan, contohnya 7 tahun.</td></tr>
+  <tr><td>Total Requested / Total Approved</td><td>Jumlah yang dipohon / jumlah yang diluluskan oleh bank (RM).</td></tr>
+  <tr><td>Date Doc Sent</td><td>Tarikh dokumen dihantar kepada bank.</td></tr>
+  <tr><td>Last Follow-up Date</td><td>Tarikh terakhir anda berhubung dengan bank (panggilan, email atau mesyuarat).</td></tr>
+  <tr><td>Officers</td><td>Pegawai bank yang menjadi orang hubungan untuk permohonan itu.</td></tr>
+  <tr><td>HOD Review</td><td>Senarai perubahan yang menunggu kelulusan HOD.</td></tr>
+  <tr><td>My Requests</td><td>Senarai perubahan yang anda hantar, berserta status kelulusannya.</td></tr>
+  <tr><td>Approve / Reject</td><td>Luluskan / tolak.</td></tr>
+  <tr><td>Pending</td><td>Masih menunggu.</td></tr>
+</table>
+
+<h2 id="b1-4">1.4 Maksud setiap status</h2>
+<p>Setiap permohonan ada satu status. Bar kemajuan (Progress) diisi secara automatik mengikut status yang anda pilih.</p>
+<table>
+  <tr><th style="width:36%">Status</th><th>Maksud</th></tr>
+  <tr><td>PENDING</td><td>Permohonan baru direkod dan belum mula diproses.</td></tr>
+  <tr><td>IN PROGRESS</td><td>Sedang diproses secara umum.</td></tr>
+  <tr><td>PREPARATION DOC BY FINANCE</td><td>Bahagian kewangan sedang menyediakan dokumen.</td></tr>
+  <tr><td>SUBMISSION DOC TO BANK</td><td>Dokumen sedang atau sudah dihantar kepada bank.</td></tr>
+  <tr><td>REVIEW BY BANK</td><td>Bank sedang menilai permohonan.</td></tr>
+  <tr><td>REVIEW BY HOD</td><td>Menunggu keputusan HOD.</td></tr>
+  <tr><td>ON HOLD</td><td>Ditangguhkan buat sementara. Sistem akan minta sebab.</td></tr>
+  <tr><td>IN FORCE</td><td>Diluluskan dan kemudahan sedang aktif.</td></tr>
+  <tr><td>DONE</td><td>Selesai.</td></tr>
+  <tr><td>DISCHARGED</td><td>Kemudahan sudah ditamatkan dan cagaran dilepaskan.</td></tr>
+  <tr><td>DECLINED BY BANK</td><td>Bank menolak permohonan. Sistem akan minta sebab.</td></tr>
+  <tr><td>DECLINED BY COMPANY</td><td>Syarikat menolak tawaran bank. Sistem akan minta sebab dan surat pembatalan.</td></tr>
+  <tr><td>CANCELLED BY BANK</td><td>Bank membatalkan kemudahan. Sistem akan minta sebab.</td></tr>
+</table>
+</section>
+
+<section>
+<h1 id="b2">2. Asas untuk semua pengguna <span class="role r-all">SEMUA</span></h1>
+
+<h2 id="b2-1">2.1 Log masuk</h2>
+<ol>
+  <li>Buka pelayar web dan taip alamat sistem FM Data yang diberi oleh pentadbir.</li>
+  <li>Pada halaman utama, klik <span class="ui">Sign in</span> di bahagian atas kanan. Halaman log masuk akan terbuka.</li>
+  <li>Taip email kerja anda dalam kotak <span class="ui">Email</span>.</li>
+  <li>Taip kata laluan dalam kotak <span class="ui">Password</span>. Klik <span class="ui">SHOW</span> jika mahu lihat apa yang anda taip.</li>
+  <li>Klik butang <span class="ui">Sign in</span>. Skrin Dashboard akan terbuka.</li>
+</ol>
+<figure><img src="img/01-login.jpg"><figcaption>Rajah 1: Halaman log masuk</figcaption></figure>
+<div class="box warn"><b class="t">Lupa kata laluan atau belum ada akaun?</b><p>Sistem tidak ada butang reset sendiri. Hubungi Super Admin unit anda. Mereka akan buat akaun baharu atau beri kata laluan sementara.</p></div>
+
+<h2 id="b2-2">2.2 Kenali skrin utama</h2>
+<p>Selepas log masuk, skrin dibahagi kepada tiga kawasan:</p>
+<ol>
+  <li><b>Menu sisi (kiri).</b> Senarai page dalam sistem. Klik nama page untuk membukanya. Page yang sedang dibuka berwarna biru.</li>
+  <li><b>Bar atas.</b> Menunjukkan nama page semasa. Butang <span class="ui">Logout</span> berada di hujung kanan.</li>
+  <li><b>Kawasan kandungan (tengah).</b> Isi page yang anda pilih.</li>
+</ol>
+<p>Di bahagian bawah menu sisi, anda boleh lihat email anda dan jenis akaun (Staff atau Super Admin).</p>
+<figure><img src="img/31-staff-dashboard.jpg"><figcaption>Rajah 2: Skrin utama selepas log masuk sebagai Staff</figcaption></figure>
+
+<h2 id="b2-3">2.3 Skrin "Under Development"</h2>
+<p>Jika anda klik page dan nampak label <span class="ui">UNDER DEVELOPMENT</span>, ini bermakna akaun anda tidak diberi akses ke page tersebut. Sistem anda tidak rosak. Jika anda perlukan page itu untuk kerja, minta Super Admin buka akses.</p>
+<figure><img src="img/32-staff-locked.jpg"><figcaption>Rajah 3: Paparan bila akaun tiada akses ke sesuatu page</figcaption></figure>
+
+<h2 id="b2-4">2.4 Log keluar</h2>
+<p>Klik <span class="ui">Logout</span> di bucu kanan atas. Sentiasa log keluar jika anda menggunakan komputer yang dikongsi.</p>
+
+<h3>Log keluar automatik</h3>
+<p>Selagi anda menggunakan sistem, anda kekal log masuk walaupun tab ditutup dan dibuka semula. Sistem akan log keluar sendiri jika tiada sebarang klik, taip, tatal atau sentuhan selama <b>45 minit</b>.</p>
+<ul>
+  <li>Dua minit sebelum itu, kotak <b>Still there?</b> muncul di bucu kanan bawah. Klik <span class="ui">Stay signed in</span>, atau klik dan taip di mana-mana, untuk terus menggunakan sistem.</li>
+  <li>Jika anda tidak bertindak, sistem membawa anda ke halaman log masuk dengan mesej <i>"You were signed out"</i>. Log masuk semula seperti biasa.</li>
+  <li>Peraturan yang sama berlaku jika anda meninggalkan pelayar terbuka atau menutupnya. Bila anda kembali selepas lebih 45 minit, anda perlu log masuk semula.</li>
+  <li>Jika anda membuka sistem dalam beberapa tab, aktiviti di mana-mana tab dikira untuk semua tab.</li>
+</ul>
+<div class="box warn"><b class="t">Simpan kerja anda</b><p>Borang yang belum disimpan akan hilang bila sistem log keluar sendiri. Klik Save atau Update sebelum meninggalkan komputer.</p></div>
+</section>
+
+<section>
+<h1 id="b3">3. Panduan Staff <span class="role r-staff">STAFF</span></h1>
+<p>Bahagian ini merangkumi kerja harian: mencari, menambah dan mengemas kini permohonan, serta merekod follow-up dengan bank. HOD dan Super Admin juga menggunakan langkah yang sama.</p>
+
+<div class="box"><b class="t">Peraturan penting untuk Staff</b><p>Setiap kali anda tambah atau ubah permohonan, perubahan itu <b>tidak terus berlaku</b>. Ia dihantar ke HOD untuk disemak. Data asal kekal sehingga HOD klik Approve. Lihat 3.9 untuk tahu sama ada perubahan sudah diluluskan.</p></div>
+
+<h2 id="b3-1">3.1 Dashboard</h2>
+<p>Dashboard ialah ringkasan keseluruhan dan dibuka secara automatik selepas log masuk.</p>
+<ul>
+  <li><b>Pipeline</b> menunjukkan jumlah permohonan, berapa yang aktif (In force), sedang diproses (In progress) dan ditolak (Declined).</li>
+  <li><b>Funding and approval</b> membandingkan jumlah yang dipohon dengan jumlah yang diluluskan. Bulatan menunjukkan peratus yang diluluskan.</li>
+  <li>Di bawahnya ada carta mengikut status, bank, syarikat dan sebab permohonan ditolak. Tatal ke bawah untuk melihatnya.</li>
+  <li><b>Recent applications</b> di bawah sekali memaparkan permohonan terkini. Klik <span class="ui">View all</span> untuk ke senarai penuh.</li>
+</ul>
+<figure><img src="img/02-dashboard.jpg"><figcaption>Rajah 4: Dashboard</figcaption></figure>
+<figure><img src="img/03-dashboard-charts.jpg"><figcaption>Rajah 5: Carta di bahagian bawah Dashboard</figcaption></figure>
+
+<h2 id="b3-2">3.2 Cari permohonan</h2>
+<ol>
+  <li>Klik <span class="ui">Applications</span> di menu sisi. Semua permohonan dipaparkan dalam jadual.</li>
+  <li>Untuk mencari ikut nama, taip nama syarikat atau bank dalam kotak <span class="ui">Search company or bank...</span>. Jadual akan ditapis semasa anda menaip.</li>
+  <li>Untuk menapis, pilih dari senarai juntai di sebelahnya:
+    <ul>
+      <li><span class="ui">All Status</span> untuk tapis ikut status.</li>
+      <li><span class="ui">All Banks</span> untuk tapis ikut bank.</li>
+      <li><span class="ui">All Years</span> untuk tapis ikut tahun permohonan.</li>
+      <li><span class="ui">All Categories</span> untuk tapis ikut kategori (Company, Property atau Asset).</li>
+    </ul>
+  </li>
+  <li>Untuk kembali ke senarai penuh, tukar semula setiap penapis kepada pilihan "All".</li>
+</ol>
+<figure><img src="img/04-applications.jpg"><figcaption>Rajah 6: Senarai permohonan</figcaption></figure>
+<figure><img src="img/05-applications-filter.jpg"><figcaption>Rajah 7: Contoh tapis ikut status IN FORCE</figcaption></figure>
+<p>Jadual ini lebar. Butang tindakan untuk setiap permohonan berada di <b>hujung kanan</b> baris. Tatal ke kanan untuk melihatnya:</p>
+<ul>
+  <li><span class="ui">View</span> untuk lihat butiran penuh.</li>
+  <li>Ikon pensel untuk kemas kini (Edit).</li>
+  <li>Ikon tong sampah merah untuk padam (Delete).</li>
+</ul>
+<figure><img src="img/04b-applications-actions.jpg"><figcaption>Rajah 8: Butang View, Edit dan Delete di hujung kanan jadual</figcaption></figure>
+
+<h2 id="b3-3">3.3 Tambah permohonan baharu</h2>
+<ol>
+  <li>Di page Applications, klik butang biru <span class="ui">+ Add Application</span>. Borang <b>New Application</b> akan terbuka.</li>
+  <li>Isi bahagian atas borang:
+    <ul>
+      <li><span class="ui">Category</span>: pilih Company, Property atau Asset.</li>
+      <li><span class="ui">Company</span>: pilih syarikat. Jika syarikat tiada dalam senarai, minta Super Admin tambah dahulu (lihat 5.4).</li>
+      <li><span class="ui">Year</span>: tahun permohonan.</li>
+      <li><span class="ui">Bank</span>: pilih bank. Kadar BFR bank itu akan diisi secara automatik.</li>
+      <li><span class="ui">Type of Facility</span> dan <span class="ui">Name of Facility</span>. Jika jenis kemudahan tiada dalam senarai, pilih OTHERS dan taip jenisnya dalam kotak yang muncul.</li>
+      <li><span class="ui">Profit Rate</span>, <span class="ui">Collateral</span> dan <span class="ui">Tenure</span>.</li>
+      <li><span class="ui">Status</span>: status semasa permohonan (lihat 1.4).</li>
+      <li><span class="ui">Application Details</span>: tujuan permohonan dan latar belakang ringkas.</li>
+      <li><span class="ui">Property Detail</span>: isi hanya untuk kategori Property.</li>
+    </ul>
+  </li>
+</ol>
+<figure class="half"><img src="img/06-app-form-top.jpg"><figcaption>Rajah 9: Bahagian atas borang New Application</figcaption></figure>
+<ol start="3">
+  <li>Tatal ke bawah dalam borang. Isi tarikh dan catatan jika berkaitan:
+    <ul>
+      <li><span class="ui">Date Doc Sent</span> dan <span class="ui">Document sent note</span>: bila dokumen dihantar, dokumen apa, kepada siapa, dan apa langkah seterusnya.</li>
+      <li><span class="ui">Last Follow-up Date</span> dan <span class="ui">Follow-up note</span>: bila anda kali terakhir berhubung dengan bank dan apa hasilnya.</li>
+    </ul>
+  </li>
+  <li>Isi <span class="ui">Total Requested (RM)</span>. Isi <span class="ui">Total Approved (RM)</span> hanya selepas bank meluluskan. Taip nombor sahaja tanpa koma, contohnya 2500000.</li>
+  <li>Isi <span class="ui">Annual Review (Bank)</span> dan <span class="ui">Fixed Deposit (FD)</span> jika ada.</li>
+  <li>Untuk merekod pegawai bank, klik <span class="ui">Add Officer</span>, kemudian isi nama, jawatan, nombor telefon dan pejabat (HQ atau BRANCH). Klik <span class="ui">Add Officer</span> sekali lagi untuk tambah pegawai lain, atau <span class="ui">Remove</span> untuk buang.</li>
+  <li>Klik <span class="ui">Save Application</span>.</li>
+</ol>
+<figure><img src="img/08-app-form-officer.jpg"><figcaption>Rajah 10: Bahagian tarikh, jumlah dan pegawai bank, dengan butang Save Application</figcaption></figure>
+<div class="box ok"><b class="t">Apa berlaku selepas Save</b><p>Mesej hijau di atas kanan skrin akan muncul. Bagi Staff, permohonan baharu belum muncul dalam senarai Applications sehingga HOD meluluskannya. Bagi Super Admin, permohonan terus muncul.</p></div>
+
+<h2 id="b3-4">3.4 Lihat butiran permohonan</h2>
+<ol>
+  <li>Di page Applications, cari permohonan yang dikehendaki.</li>
+  <li>Tatal ke kanan dan klik <span class="ui">View</span> pada baris tersebut.</li>
+  <li>Tetingkap butiran akan terbuka dengan maklumat berikut: status, butiran permohonan, bank dan kemudahan, maklumat kewangan, tarikh, follow-up, dan pegawai bank.</li>
+  <li>Klik <span class="ui">Close</span> atau tanda &times; untuk tutup.</li>
+</ol>
+<figure><img src="img/09-view-top.jpg"><figcaption>Rajah 11: Tetingkap butiran permohonan</figcaption></figure>
+<p>Tatal ke bawah dalam tetingkap untuk sampai ke bahagian <b>Follow-up &amp; Documents</b>. Di sini anda nampak:</p>
+<ul>
+  <li><b>Last Follow-up</b>: tarikh follow-up terakhir, sudah berapa hari berlalu, dan catatannya.</li>
+  <li><b>Doc Sent</b>: tarikh dokumen dihantar dan catatannya.</li>
+</ul>
+<p>Catatan yang panjang dipotong. Letakkan tetikus di atas catatan untuk baca penuh, atau klik <span class="ui">View History</span> (lihat 3.7).</p>
+<figure><img src="img/10-view-followup.jpg"><figcaption>Rajah 12: Bahagian Follow-up &amp; Documents dan Officers</figcaption></figure>
+
+<h2 id="b3-5">3.5 Kemas kini permohonan</h2>
+<ol>
+  <li>Di page Applications, tatal ke kanan dan klik ikon pensel pada baris permohonan. Borang <b>Edit Application</b> akan terbuka dengan maklumat sedia ada.</li>
+  <li>Ubah medan yang perlu sahaja. Medan lain dibiarkan.</li>
+  <li>Tatal ke bawah dan klik <span class="ui">Update Application</span>.</li>
+  <li>Bagi Staff, mesej <i>"Submitted for HOD review. Original data stays unchanged until approved."</i> akan muncul. Data lama kekal sehingga HOD meluluskan perubahan anda.</li>
+</ol>
+<figure><img src="img/14-app-edit.jpg"><figcaption>Rajah 13: Borang Edit Application</figcaption></figure>
+<figure class="half"><img src="img/33b-staff-submitted.jpg"><figcaption>Rajah 14: Mesej selepas Staff menghantar perubahan</figcaption></figure>
+<div class="box warn"><b class="t">Jika keluar mesej "This application changed"</b><p>Ini bermakna orang lain telah mengubah permohonan yang sama selepas anda membuka borang. Tutup borang, muat semula page (tekan F5), kemudian buat perubahan anda semula.</p></div>
+
+<h2 id="b3-6">3.6 Rekod follow-up dan dokumen dihantar</h2>
+<p>Ini kerja yang paling kerap dibuat. Setiap kali anda menelefon, emel atau berjumpa bank, rekodkan supaya semua orang tahu perkembangan terkini.</p>
+<ol>
+  <li>Buka borang Edit untuk permohonan tersebut (lihat 3.5).</li>
+  <li>Tatal ke bahagian <span class="ui">Last Follow-up Date</span>.</li>
+  <li>Pilih tarikh anda berhubung dengan bank. Bila tarikh ditukar, kotak <span class="ui">Follow-up note</span> akan dikosongkan supaya anda tulis catatan baharu untuk tarikh itu.</li>
+  <li>Dalam <span class="ui">Follow-up note</span>, tulis apa yang berlaku dan langkah seterusnya. Contoh: <i>"Call En. Hafiz. Bank minta management account terkini. Follow up semula minggu depan."</i></li>
+  <li>Jika anda hantar dokumen kepada bank, isi juga <span class="ui">Date Doc Sent</span> dan <span class="ui">Document sent note</span>. Contoh: <i>"Hantar penyata bank 6 bulan dan akaun beraudit 2025 kepada En. Hafiz."</i></li>
+  <li>Klik <span class="ui">Update Application</span>.</li>
+</ol>
+<figure><img src="img/33-staff-edit.jpg"><figcaption>Rajah 15: Medan tarikh dan catatan follow-up dalam borang Edit</figcaption></figure>
+<div class="box"><b class="t">Tip menulis catatan yang berguna</b>
+<ul>
+  <li>Sebut nama orang yang anda berhubung.</li>
+  <li>Tulis apa yang bank minta atau putuskan.</li>
+  <li>Tulis tindakan seterusnya dan bila.</li>
+</ul>
+<p>Catatan lama tidak hilang. Setiap tarikh dan catatannya disimpan dalam sejarah (lihat 3.7).</p></div>
+<p>Jika anda hanya mahu membetulkan catatan untuk tarikh yang sama, biarkan tarikh tidak berubah dan ubah catatannya sahaja. Ia juga akan direkod dalam sejarah sebagai "Note updated".</p>
+
+<h2 id="b3-7">3.7 Lihat sejarah follow-up</h2>
+<ol>
+  <li>Buka butiran permohonan dengan klik <span class="ui">View</span> (lihat 3.4).</li>
+  <li>Di bahagian <b>Follow-up &amp; Documents</b>, klik <span class="ui">View History</span>.</li>
+  <li>Tetingkap <b>Follow-up &amp; Doc Sent History</b> akan terbuka. Rekod paling baharu berada di atas.</li>
+</ol>
+<p>Setiap rekod menunjukkan:</p>
+<ul>
+  <li>label biru <b>Follow-up</b> atau label hijau <b>Doc Sent</b>, diikuti tarikhnya;</li>
+  <li>perubahan dari tarikh sebelum, contohnya "from 03 Dec 2026 +7d" bermaksud 7 hari selepas follow-up sebelumnya;</li>
+  <li>catatan untuk tarikh itu;</li>
+  <li>bila rekod disimpan dan oleh siapa.</li>
+</ul>
+<p>Untuk melihat jenis tertentu sahaja, klik tab <span class="ui">Follow-up</span> atau <span class="ui">Doc Sent</span>. Klik <span class="ui">All</span> untuk lihat semua. Untuk mencari catatan, taip perkataan dalam kotak <span class="ui">Search notes or user...</span>.</p>
+<figure><img src="img/11-history-popup.jpg"><figcaption>Rajah 16: Sejarah follow-up dan dokumen dihantar</figcaption></figure>
+<div class="box"><b class="t">Nota</b><p>Perubahan yang masih menunggu kelulusan HOD tidak dipaparkan dalam sejarah. Ia akan muncul selepas diluluskan.</p></div>
+
+<h2 id="b3-8">3.8 Status yang perlukan maklumat tambahan</h2>
+<p>Bila anda memilih status tertentu dalam borang, kotak tambahan akan muncul. Isi kotak itu sebelum klik Save atau Update.</p>
+<table>
+  <tr><th style="width:40%">Status yang dipilih</th><th>Kotak yang muncul</th></tr>
+  <tr><td>ON HOLD, PENDING, PREPARATION DOC BY FINANCE, SUBMISSION DOC TO BANK</td><td><span class="ui">Hold Reason</span>: sebab permohonan tertangguh.</td></tr>
+  <tr><td>DECLINED BY BANK</td><td><span class="ui">Decline Reason</span>: sebab bank menolak.</td></tr>
+  <tr><td>DECLINED BY COMPANY</td><td><span class="ui">Decline Reason</span>, dan bahagian <span class="ui">Cancellation Letter from Bank</span>. Tanda kotak jika surat sudah diterima, kemudian muat naik surat (PDF atau gambar, maksimum 5MB). Sistem tidak akan simpan jika kotak ditanda tetapi surat belum dimuat naik.</td></tr>
+  <tr><td>CANCELLED BY BANK</td><td><span class="ui">Cancellation Reason (Bank)</span>: sebab bank membatalkan.</td></tr>
+  <tr><td>DISCHARGED</td><td><span class="ui">Discharge Note</span>: tanda jika surat discharge sudah dikeluarkan, dan tulis butiran dalam <span class="ui">Discharge Note Details</span>.</td></tr>
+</table>
+<p>Sebab yang anda isi akan dipaparkan dalam lajur <b>Reason</b> di senarai Applications dan dalam tetingkap butiran.</p>
+
+<h2 id="b3-9">3.9 Semak status kelulusan anda</h2>
+<p>Setiap perubahan yang anda hantar untuk kelulusan disenaraikan dalam page <span class="ui">My Requests</span>. Ini termasuk permohonan baharu, kemas kini, padam, dan perubahan pada syarikat, bank atau collateral.</p>
+<ol>
+  <li>Klik <span class="ui">My Requests</span> di menu sisi.</li>
+  <li>Di atas kanan, anda nampak bilangan perubahan yang <b>Waiting</b> (menunggu), <b>Approved</b> (diluluskan) dan <b>Rejected</b> (ditolak).</li>
+  <li>Setiap kad menunjukkan apa yang anda hantar, bila, dan statusnya: <b>Waiting for review</b>, <b>Approved</b> atau <b>Rejected</b>.</li>
+  <li>Bagi perubahan yang sudah disemak, kad menunjukkan siapa yang menyemak, bila, dan <b>Review note</b> jika HOD menulisnya.</li>
+  <li>Gunakan senarai juntai <span class="ui">All requests</span> untuk tunjuk satu status sahaja.</li>
+</ol>
+<figure><img src="img/36-my-requests.jpg"><figcaption>Rajah 17: Page My Requests</figcaption></figure>
+<div class="box warn"><b class="t">Perubahan anda ditolak?</b><p>Data asal kekal dan tiada apa yang berubah. Baca Review note pada kad itu untuk tahu sebabnya, betulkan maklumat, dan hantar semula.</p></div>
+
+<h2 id="b3-10">3.10 Attachments</h2>
+<p>Page ini mengumpul semua fail yang dimuat naik ke permohonan, contohnya surat pembatalan daripada bank.</p>
+<ol>
+  <li>Klik <span class="ui">Attachments</span> di menu sisi.</li>
+  <li>Gunakan kotak <span class="ui">Search</span>, <span class="ui">File type</span> atau <span class="ui">Company</span> untuk mencari. Klik <span class="ui">Clear filters</span> untuk kosongkan carian.</li>
+  <li>Klik <span class="ui">Open file</span> untuk buka fail dalam tab baharu.</li>
+</ol>
+<figure><img src="img/16-attachments.jpg"><figcaption>Rajah 18: Page Attachments</figcaption></figure>
+
+<h2 id="b3-11">3.11 Companies</h2>
+<p>Page ini memaparkan setiap syarikat dalam bentuk kad. Setiap kad menunjukkan bilangan permohonan, berapa yang diluluskan, jumlah dipohon dan jumlah diluluskan.</p>
+<ul>
+  <li>Taip nama dalam kotak <span class="ui">Search company name...</span> untuk mencari syarikat.</li>
+  <li><b>Klik pada kad syarikat</b> untuk terus ke senarai Applications yang hanya memaparkan permohonan syarikat itu.</li>
+</ul>
+<figure><img src="img/17-companies.jpg"><figcaption>Rajah 19: Page Companies</figcaption></figure>
+
+<h2 id="b3-12">3.12 Banks &amp; BFR</h2>
+<p>Page ini membandingkan kadar BFR semasa setiap bank dan kadar kejayaan permohonan di setiap bank. Jadual <b>All Banks</b> di bawah menunjukkan BFR semasa, BFR sebelum, bilangan permohonan, berapa yang selesai dan ditolak, serta jumlah dipohon dan diluluskan.</p>
+<figure><img src="img/19-banks.jpg"><figcaption>Rajah 20: Page Banks &amp; BFR</figcaption></figure>
+
+<h2 id="b3-13">3.13 Collateral</h2>
+<p>Page ini menyenaraikan jenis cagaran yang digunakan. Klik <span class="ui">View Applications</span> pada mana-mana kad untuk melihat semua permohonan yang menggunakan cagaran tersebut.</p>
+<figure><img src="img/27-collateral.jpg"><figcaption>Rajah 21: Page Collateral</figcaption></figure>
+
+<h2 id="b3-14">3.14 Reports</h2>
+<p>Page ini untuk laporan pengurusan.</p>
+<ul>
+  <li>Kotak kuning di atas memberi amaran jika ada permohonan yang tidak bergerak lebih 14 hari. Semak permohonan itu dan buat follow-up.</li>
+  <li>Carta menunjukkan trend permohonan mengikut tahun, jenis kemudahan, cagaran, dan prestasi setiap bank.</li>
+  <li>Klik <span class="ui">Export Board-Ready PDF</span> untuk muat turun laporan ringkas dalam PDF bagi mesyuarat lembaga.</li>
+  <li>Klik <span class="ui">Export CSV</span> untuk muat turun data yang boleh dibuka dengan Excel.</li>
+</ul>
+<figure><img src="img/21-reports.jpg"><figcaption>Rajah 22: Page Reports</figcaption></figure>
+</section>
+
+<section>
+<h1 id="b4">4. Panduan HOD (penyemak) <span class="role r-hod">HOD</span></h1>
+<p>HOD menyemak permohonan baharu dan perubahan yang dihantar oleh staff. Selagi HOD belum meluluskan, data dalam sistem tidak berubah.</p>
+<p>Anda boleh membuat semakan jika akaun anda:</p>
+<ul>
+  <li>ber-role <b>HOD</b>, atau</li>
+  <li>ber-role Staff dan ditanda <b>Can approve (HOD)</b> oleh Super Admin. Akaun ini dipaparkan sebagai "Staff (HOD)" di bawah menu sisi, atau</li>
+  <li>ber-role Super Admin.</li>
+</ul>
+<p>Page <span class="ui">HOD Review</span> hanya muncul di menu sisi untuk akaun di atas. Staff biasa tidak nampak page ini dan tidak boleh membukanya.</p>
+<figure><img src="img/35-checker-hod-review.jpg"><figcaption>Rajah 23: Staff yang ditanda HOD nampak butang Approve dan Reject</figcaption></figure>
+
+<h2 id="b4-1">4.1 Semak dan luluskan perubahan</h2>
+<ol>
+  <li>Klik <span class="ui">HOD Review</span> di menu sisi. Bilangan yang menunggu dipaparkan di atas kanan, contohnya "2 awaiting approval".</li>
+  <li>Setiap kad ialah satu perubahan. Label pada kad menunjukkan jenis perubahan dan apa yang terlibat, contohnya <b>CREATE application</b> (permohonan baharu), <b>UPDATE application</b> (ubah permohonan sedia ada), <b>DELETE application</b> (padam permohonan), atau <b>UPDATE bank</b> (ubah maklumat bank). Perubahan pada syarikat dan collateral juga muncul di sini. Kad juga menunjukkan siapa yang menghantar dan bila.</li>
+  <li>Klik <span class="ui">View</span> pada kad untuk melihat butiran. Untuk UPDATE, setiap medan yang berubah ditunjukkan sebagai <b>Original</b> (nilai lama) dan <b>Proposed</b> (nilai baharu yang dicadangkan). Untuk DELETE, tetingkap itu memberitahu rekod yang akan dipadam.</li>
+  <li>Jika perlu, klik <span class="ui">View History</span> dalam tetingkap itu untuk melihat sejarah follow-up permohonan tersebut.</li>
+  <li>Tulis sebab atau komen dalam kotak <span class="ui">Review note (optional)</span>. Ini tidak wajib, tetapi membantu staff faham keputusan anda.</li>
+  <li>Klik <span class="ui">Close</span> untuk kembali ke kad. Nota yang anda tulis tidak hilang.</li>
+  <li>Klik <span class="ui">Approve</span> pada kad untuk meluluskan. Perubahan terus berkuat kuasa dan mesej <i>"Change approved and applied"</i> akan muncul.</li>
+</ol>
+<figure><img src="img/22-hod-review.jpg"><figcaption>Rajah 24: Senarai perubahan yang menunggu kelulusan</figcaption></figure>
+<figure><img src="img/23-hod-review-detail.jpg"><figcaption>Rajah 25: Butiran perubahan: nilai asal (Original) dan nilai cadangan (Proposed)</figcaption></figure>
+<div class="box warn"><b class="t">Anda tidak boleh meluluskan kerja sendiri</b><p>Untuk perubahan yang anda sendiri hantar, butang Approve dan Reject tidak dipaparkan. Kad itu akan tunjuk "Awaiting HOD approval". Perubahan itu perlu disemak oleh HOD lain atau Super Admin.</p></div>
+<div class="box"><b class="t">Jika keluar mesej ralat semasa Approve</b><p>Biasanya ini berlaku kerana permohonan yang sama telah diubah oleh orang lain selepas staff menghantar perubahan. Tolak permohonan itu dan minta staff hantar semula berdasarkan data terkini.</p></div>
+
+<h2 id="b4-2">4.2 Tolak perubahan</h2>
+<ol>
+  <li>Klik <span class="ui">View</span> pada kad dan tulis sebab penolakan dalam <span class="ui">Review note (optional)</span>.</li>
+  <li>Klik <span class="ui">Close</span>.</li>
+  <li>Klik <span class="ui">Reject</span> pada kad. Data asal kekal dan kad hilang dari senarai.</li>
+</ol>
+
+<h2 id="b4-3">4.3 Review History</h2>
+<p>Page <span class="ui">Review History</span> menyimpan semua keputusan yang telah dibuat. Setiap kad menunjukkan APPROVED atau REJECTED, apa yang diubah, siapa yang menyemak, bila, dan nota semakan.</p>
+<p>Gunakan senarai juntai <span class="ui">All Decisions</span> untuk tapis kepada <span class="ui">Approved Only</span> atau <span class="ui">Rejected Only</span>.</p>
+<figure><img src="img/24-review-history.jpg"><figcaption>Rajah 26: Page Review History</figcaption></figure>
+<div class="box"><b class="t">Nota</b><p>Secara asal, page ini dibuka untuk role HOD dan Super Admin. Staff yang ditanda HOD perlukan akses Review History untuk role Staff jika mahu melihatnya (lihat 5.6). Butang <span class="ui">Restore</span> hanya dipaparkan untuk Super Admin (lihat 5.7).</p></div>
+</section>
+
+<section>
+<h1 id="b5">5. Panduan Super Admin <span class="role r-admin">SUPER ADMIN</span></h1>
+
+<h2 id="b5-1">5.1 Apa yang berbeza untuk Super Admin</h2>
+<ul>
+  <li>Semua perubahan yang anda buat terus berkuat kuasa tanpa perlu kelulusan HOD.</li>
+  <li>Anda nampak semua page, termasuk <span class="ui">Users</span>, <span class="ui">Audit Trail</span> dan <span class="ui">Settings</span>.</li>
+  <li>Anda boleh menyemak dan meluluskan kerja staff seperti HOD (lihat bahagian 4).</li>
+</ul>
+<div class="box warn"><b class="t">Berhati-hati</b><p>Oleh kerana tiada semakan kedua, semak semula maklumat sebelum klik Save, Update atau Delete. Semua tindakan anda direkod dalam Audit Trail.</p></div>
+
+<h2 id="b5-2">5.2 Betulkan atau padam rekod follow-up</h2>
+<p>Hanya Super Admin nampak ikon pensel dan tong sampah pada setiap rekod dalam sejarah follow-up.</p>
+<h3>Betulkan rekod</h3>
+<ol>
+  <li>Buka sejarah follow-up (lihat 3.7).</li>
+  <li>Klik ikon pensel pada rekod yang salah. Borang kecil akan terbuka dalam kad tersebut.</li>
+  <li>Betulkan <span class="ui">Date</span> atau <span class="ui">Note</span>, kemudian klik <span class="ui">Save</span>. Klik <span class="ui">Cancel</span> untuk batal.</li>
+  <li>Rekod itu akan ditanda "edited". Letakkan tetikus di atas perkataan itu untuk lihat siapa yang betulkan dan bila.</li>
+</ol>
+<figure><img src="img/12-history-edit.jpg"><figcaption>Rajah 27: Membetulkan rekod follow-up</figcaption></figure>
+<h3>Padam rekod</h3>
+<ol>
+  <li>Klik ikon tong sampah pada rekod tersebut.</li>
+  <li>Mesej pengesahan akan muncul dalam kad. Klik <span class="ui">Delete</span> untuk teruskan atau <span class="ui">Cancel</span> untuk batal.</li>
+</ol>
+<figure><img src="img/13-history-delete.jpg"><figcaption>Rajah 28: Pengesahan sebelum memadam rekod follow-up</figcaption></figure>
+<div class="box"><b class="t">Perlu tahu</b>
+<ul>
+  <li>Rekod yang dipadam hanya disembunyikan dari paparan. Ia masih disimpan dalam pangkalan data dan direkod dalam Audit Trail.</li>
+  <li>Jika anda betulkan atau padam rekod <b>yang paling baharu</b>, tarikh dan catatan semasa dalam permohonan akan dikemas kini sekali. Selepas padam, permohonan akan memaparkan rekod sebelumnya, atau kosong jika tiada rekod lain.</li>
+</ul></div>
+
+<h2 id="b5-3">5.3 Padam permohonan</h2>
+<ol>
+  <li>Di page Applications, tatal ke kanan dan klik ikon tong sampah merah pada baris permohonan.</li>
+  <li>Tetingkap <b>Delete Application</b> akan bertanya sama ada anda pasti.</li>
+  <li>Klik <span class="ui">Delete Application</span> untuk padam, atau <span class="ui">Cancel</span> untuk batal.</li>
+</ol>
+<figure><img src="img/15-app-delete.jpg"><figcaption>Rajah 29: Pengesahan sebelum memadam permohonan</figcaption></figure>
+<div class="box warn"><b class="t">Tindakan ini tidak boleh dibatalkan</b><p>Permohonan yang dipadam hilang dari sistem. Jika ragu-ragu, tukar statusnya (contohnya DECLINED BY COMPANY) dan jangan padam.</p></div>
+
+<h2 id="b5-4">5.4 Urus syarikat, bank dan collateral</h2>
+<h3>Tambah syarikat</h3>
+<ol>
+  <li>Klik <span class="ui">Companies</span> di menu sisi, kemudian klik <span class="ui">+ Add Company</span>.</li>
+  <li>Taip nama penuh syarikat dalam <span class="ui">Company Name</span>, kemudian simpan.</li>
+</ol>
+<figure><img src="img/18-company-add.jpg"><figcaption>Rajah 30: Tambah syarikat</figcaption></figure>
+<h3>Padam syarikat</h3>
+<p>Klik ikon tong sampah merah pada kad syarikat dan sahkan. Syarikat yang masih ada permohonan aktif atau sedang menunggu tidak boleh dipadam. Sistem akan beri mesej <i>"Cannot delete: company has active or pending applications"</i>.</p>
+<h3>Bank dan kadar BFR</h3>
+<ol>
+  <li>Klik <span class="ui">Banks &amp; BFR</span> di menu sisi.</li>
+  <li>Untuk bank baharu, klik <span class="ui">+ Add Bank</span> dan isi <span class="ui">Bank Name</span>, <span class="ui">BFR Current (%)</span> dan <span class="ui">BFR Previous (%)</span>, kemudian klik <span class="ui">Save Bank</span>.</li>
+  <li>Bila bank mengumumkan BFR baharu, klik ikon pensel pada baris bank itu. Pindahkan kadar lama ke BFR Previous, taip kadar baharu dalam BFR Current, kemudian simpan.</li>
+  <li>Untuk memadam bank, klik ikon tong sampah merah dan sahkan.</li>
+</ol>
+<h3>Collateral</h3>
+<ol>
+  <li>Klik <span class="ui">Collateral</span>, kemudian klik <span class="ui">+ Add Collateral</span>.</li>
+  <li>Isi <span class="ui">Collateral Name</span> (contohnya 80% SJPP, 20% FD) dan <span class="ui">Description</span> jika perlu, kemudian klik <span class="ui">Save</span>.</li>
+  <li>Klik <span class="ui">Edit</span> pada kad untuk ubah. Klik ikon tong sampah untuk padam. Permohonan yang menggunakan cagaran yang dipadam tidak lagi dikaitkan dengan cagaran itu.</li>
+  <li>Klik <span class="ui">Download CSV</span> untuk muat turun senarai cagaran.</li>
+</ol>
+
+<h2 id="b5-5">5.5 Urus pengguna (Users)</h2>
+<h3>Tambah pengguna baharu</h3>
+<ol>
+  <li>Klik <span class="ui">Users</span> di menu sisi.</li>
+  <li>Dalam bahagian <b>Add User</b>, isi <span class="ui">Email</span> kerja pengguna.</li>
+  <li>Isi <span class="ui">Temporary password</span>, sekurang-kurangnya 6 aksara.</li>
+  <li>Pilih <span class="ui">Role</span>: <b>Staff</b> untuk pengguna biasa, <b>HOD</b> untuk ketua yang menyemak kerja staff, atau <b>Super Admin</b> untuk pentadbir.</li>
+  <li>Klik <span class="ui">+ Add User</span>.</li>
+  <li>Beritahu pengguna email dan kata laluan sementara secara peribadi. Jangan hantar dalam kumpulan chat.</li>
+</ol>
+<figure><img src="img/28-users.jpg"><figcaption>Rajah 31: Page Users</figcaption></figure>
+<h3>Tukar jenis akaun</h3>
+<p>Dalam senarai <b>User Accounts</b>, pilih Staff, HOD atau Super Admin dari senarai juntai di sebelah kanan email pengguna. Perubahan disimpan terus. Anda tidak boleh menukar jenis akaun anda sendiri.</p>
+
+<h3>Beri hak meluluskan kepada Staff tertentu</h3>
+<p>Gunakan cara ini bila seorang Staff sudah layak menyemak kerja orang lain, tetapi anda tidak mahu menukar role mereka.</p>
+<ol>
+  <li>Dalam senarai <b>User Accounts</b>, cari email Staff tersebut.</li>
+  <li>Tandakan kotak <span class="ui">Can approve (HOD)</span>. Perubahan disimpan terus dan label di bawah email bertukar kepada "Staff (HOD)".</li>
+  <li>Minta Staff itu muat semula page (F5). Menu <span class="ui">HOD Review</span> akan muncul, lengkap dengan butang Approve dan Reject.</li>
+  <li>Untuk menarik balik hak ini, buang tanda pada kotak yang sama. Menu HOD Review akan hilang selepas Staff itu muat semula page.</li>
+</ol>
+<p>Kotak ini hanya dipaparkan untuk akaun Staff. Role HOD dan Super Admin sentiasa boleh meluluskan.</p>
+<div class="box warn"><b class="t">Perlu tahu</b>
+<ul>
+  <li>Sesiapa yang boleh meluluskan tetap tidak boleh meluluskan kerja sendiri. Perubahan oleh HOD juga perlu disemak oleh HOD lain atau Super Admin.</li>
+  <li>Akses ke page HOD Review ditentukan oleh role dan tanda ini sahaja. Ia tidak ada dalam senarai suis di Settings.</li>
+</ul></div>
+
+<h2 id="b5-6">5.6 Kawal akses page (Settings)</h2>
+<ol>
+  <li>Klik <span class="ui">Settings</span> di menu sisi.</li>
+  <li>Tatal ke bahagian <b>Page Access Permissions</b>.</li>
+  <li>Pilih role di senarai juntai di sebelah kanan tajuk: <b>Staff</b> atau <b>HOD</b>. Tetapan terpakai kepada semua akaun dengan role itu. Staff yang ditanda HOD mengikut tetapan Staff.</li>
+  <li>Klik suis di sebelah nama page. Hijau dengan tulisan <b>Allowed</b> bermaksud role itu boleh buka page. Kelabu dengan tulisan <b>Blocked</b> bermaksud mereka akan nampak skrin "Under Development".</li>
+  <li>Perubahan disimpan terus. Pengguna perlu muat semula page (F5) untuk melihat kesannya.</li>
+  <li>Page HOD Review tidak disenaraikan di sini. Ia hanya dibuka untuk akaun yang boleh meluluskan (lihat 5.5).</li>
+</ol>
+<figure><img src="img/29-settings.jpg"><figcaption>Rajah 32: Page Settings</figcaption></figure>
+<figure><img src="img/30-settings-permissions.jpg"><figcaption>Rajah 33: Suis akses page untuk Staff</figcaption></figure>
+<figure><img src="img/30b-settings-hod.jpg"><figcaption>Rajah 34: Suis akses page untuk role HOD</figcaption></figure>
+
+<h2 id="b5-7">5.7 Restore keputusan HOD</h2>
+<p>Jika HOD tersalah meluluskan atau menolak sesuatu, Super Admin boleh membatalkan keputusan itu.</p>
+<ol>
+  <li>Klik <span class="ui">Review History</span> di menu sisi.</li>
+  <li>Cari kad keputusan yang salah, kemudian klik <span class="ui">Restore</span>.</li>
+  <li>Sahkan dalam tetingkap yang muncul.</li>
+  <li>Jika keputusan asal ialah Approve, perubahan itu akan diundurkan. Permohonan kembali ke senarai HOD Review dengan status Pending untuk disemak semula.</li>
+</ol>
+<div class="box warn"><b class="t">Nota</b><p>Restore akan ditolak jika medan yang sama telah diubah lagi selepas keputusan itu. Ini untuk mengelakkan data terbaharu ditimpa.</p></div>
+
+<h2 id="b5-8">5.8 Audit Trail</h2>
+<p>Audit Trail merekod setiap perubahan dalam sistem: siapa yang buat, apa yang diubah, dan bila. Waktu dipaparkan dalam waktu Malaysia/Singapura (UTC+8).</p>
+<ol>
+  <li>Klik <span class="ui">Audit Trail</span> di menu sisi.</li>
+  <li>Untuk mencari, isi <span class="ui">User email</span>, atau pilih <span class="ui">Entity</span> (jenis data) dan <span class="ui">Action</span> (jenis tindakan). Kemudian klik <span class="ui">Search audit</span>.</li>
+  <li>Untuk tapis ikut tarikh, klik <span class="ui">Date &amp; reference filters</span> dan isi <span class="ui">From date</span> dan <span class="ui">To date</span>.</li>
+  <li>Klik pada mana-mana baris untuk membuka butiran. Jadual <b>Changes made</b> menunjukkan nilai sebelum (Before) dan selepas (After).</li>
+  <li>Gunakan <span class="ui">Previous</span> dan <span class="ui">Next</span> di bawah untuk ke halaman lain. Klik <span class="ui">Clear filters</span> untuk kosongkan carian.</li>
+</ol>
+<figure><img src="img/25-audit-trail.jpg"><figcaption>Rajah 35: Page Audit Trail</figcaption></figure>
+<figure><img src="img/26-audit-detail.jpg"><figcaption>Rajah 36: Butiran perubahan dalam Audit Trail</figcaption></figure>
+
+<h2 id="b5-9">5.9 Export data</h2>
+<p>Di page Settings, bahagian <b>Data Backup &amp; Export</b>, klik <span class="ui">Export All Data (CSV)</span> untuk muat turun semua permohonan dalam satu fail. Fail CSV boleh dibuka dengan Microsoft Excel. Simpan fail ini di tempat yang selamat kerana ia mengandungi data kewangan syarikat.</p>
+</section>
+
+<section>
+<h1 id="b6">6. Soalan lazim</h1>
+
+<h3>Saya sudah klik Save, tetapi permohonan tidak berubah.</h3>
+<p>Jika anda Staff, perubahan anda menunggu kelulusan HOD. Data akan berubah selepas HOD klik Approve. Semak statusnya di page My Requests (lihat 3.9).</p>
+
+<h3>Permohonan baharu saya tidak muncul dalam senarai.</h3>
+<p>Permohonan baharu daripada Staff hanya muncul selepas HOD meluluskannya. Semak di page My Requests sama ada ia masih menunggu atau sudah ditolak.</p>
+
+<h3>Saya mahu padam permohonan, atau ubah syarikat, bank dan collateral.</h3>
+<p>Anda boleh buat seperti biasa di page berkenaan, sama seperti Super Admin (lihat 5.3 dan 5.4). Bezanya, perubahan anda dihantar ke HOD Review dan hanya berlaku selepas HOD meluluskannya. Jejak statusnya di page My Requests.</p>
+
+<h3>Kenapa saya nampak "Under Development"?</h3>
+<p>Akaun anda tidak diberi akses ke page tersebut. Minta Super Admin buka akses jika anda memerlukannya (lihat 2.3 dan 5.6).</p>
+
+<h3>Saya tersalah tulis catatan follow-up yang sudah diluluskan.</h3>
+<p>Ada dua cara. Pertama, buka Edit, kekalkan tarikh yang sama, betulkan catatan, dan hantar semula untuk kelulusan. Kedua, minta Super Admin betulkan rekod itu terus dalam sejarah (lihat 5.2).</p>
+
+<h3>Kenapa catatan follow-up kosong bila saya tukar tarikh?</h3>
+<p>Ini memang disengajakan. Setiap tarikh follow-up ada catatannya sendiri. Bila anda pilih tarikh baharu, tulis catatan baharu untuk tarikh itu. Catatan lama masih ada dalam sejarah.</p>
+
+<h3>Saya HOD, tetapi butang Approve tidak keluar pada satu kad.</h3>
+<p>Kad itu ialah perubahan yang anda sendiri hantar, jadi ia perlu disemak oleh orang lain (lihat 4.1).</p>
+
+<h3>Saya patut menyemak kerja staff, tetapi menu HOD Review tiada.</h3>
+<p>Akaun anda belum diberi hak meluluskan. Minta Super Admin tukar role anda kepada HOD atau tandakan Can approve (HOD) (lihat 5.5), kemudian tekan F5.</p>
+
+<h3>Muncul mesej "This application changed. Reload it and submit your edit again".</h3>
+<p>Orang lain telah mengubah permohonan yang sama selepas anda membuka borang. Tekan F5 untuk muat semula page, buka borang semula, dan masukkan perubahan anda.</p>
+
+<h3>Paparan nampak pelik atau lama selepas sistem dikemas kini.</h3>
+<p>Tekan <b>Ctrl + F5</b> untuk muat semula page sepenuhnya.</p>
+
+<h3>Kenapa saya perlu log masuk semula padahal tidak klik Logout?</h3>
+<p>Sistem log keluar sendiri selepas 45 minit tanpa aktiviti, untuk melindungi data jika komputer ditinggalkan (lihat 2.4).</p>
+
+<h3>Saya lupa kata laluan.</h3>
+<p>Hubungi Super Admin unit anda (lihat 2.1).</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+.unfinished-page{max-width:680px;margin:0 auto;padding:20px 0;text-align:center}
+.unfinished-badge-top{margin-bottom:20px}
+.unfinished-body{display:flex;flex-direction:column;align-items:center}
+.unfinished-icon-wrap{width:72px;height:72px;border-radius:16px;background:var(--amber-bg);color:var(--amber);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.unfinished-icon-wrap svg{width:36px;height:36px}
+.unfinished-title{font-size:22px;font-weight:700;color:var(--text-1);margin-bottom:6px}
+.unfinished-desc{font-size:13.5px;color:var(--text-3);margin-bottom:28px;max-width:400px}
+.unfinished-sections{width:100%;text-align:left}
+.unfinished-placeholder{display:flex;flex-direction:column;gap:10px}
+.unfinished-line{height:12px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface) 50%,var(--surface-2) 75%);background-size:200% 100%;border-radius:6px;animation:skeleton-pulse 1.5s ease infinite}
+.unfinished-row{height:36px;background:var(--surface-2);border-radius:6px;margin-bottom:6px}
+.unfinished-footer-text{margin-top:24px;font-size:11px;color:var(--text-muted)}

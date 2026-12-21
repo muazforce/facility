@@ -1,25 +1,3 @@
-<#
-.SYNOPSIS
-  Backup harian DB Supabase Facility (FM Data) ke komputer ini (guna Docker Desktop + Supabase CLI).
-
-.DESCRIPTION
-  Hasilkan roles.sql, schema.sql dan data.sql melalui `supabase db dump`, mampatkan
-  ke facility-<tarikh>.zip, dan simpan N salinan terbaharu. Connection string disimpan
-  dienkripsi dengan Windows DPAPI (hanya akaun Windows anda boleh membacanya) di
-  %USERPROFILE%\.facility\backup-db.xml, bukan dalam repo.
-
-.EXAMPLE
-  # Sekali sahaja: simpan connection string (Session pooler, port 5432)
-  powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -SetConnection
-
-.EXAMPLE
-  # Jalankan backup
-  powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1
-
-.EXAMPLE
-  # Backup + salinan kedua ke cakera luar
-  powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -MirrorPath E:\Backups\Facility
-#>
 param(
   [string]$BackupRoot = (Join-Path $env:USERPROFILE 'Backups\Facility'),
   [int]$Keep = 30,
@@ -31,9 +9,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $CredFile = Join-Path $env:USERPROFILE '.facility\backup-db.xml'
 
-# ---------------------------------------------------------------------------
-# Simpan connection string (sekali sahaja)
-# ---------------------------------------------------------------------------
 if ($SetConnection) {
   $dir = Split-Path $CredFile
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
@@ -45,9 +20,6 @@ if ($SetConnection) {
   exit 0
 }
 
-# ---------------------------------------------------------------------------
-# Helper
-# ---------------------------------------------------------------------------
 $Stamp = Get-Date -Format 'yyyy-MM-dd_HHmm'
 $LogDir = Join-Path $BackupRoot 'logs'
 New-Item -ItemType Directory -Force $LogDir | Out-Null
@@ -67,8 +39,6 @@ function Write-Log([string]$msg) {
   Add-Content -Path $LogFile -Value $line -Encoding UTF8
 }
 
-# PowerShell 5.1 menukar stderr program luar kepada ralat; jalankan dengan
-# 'Continue' dan semak exit code sendiri.
 function Invoke-Native([string]$exe, [string[]]$arguments) {
   $prev = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
@@ -89,7 +59,7 @@ function Start-DockerDesktop {
   $candidates = @()
   $dockerCmd = Get-Command docker -ErrorAction SilentlyContinue
   if ($dockerCmd) {
-    # ...\DockerDesktop\resources\bin\docker.exe -> ...\DockerDesktop\Docker Desktop.exe
+
     $root = Split-Path (Split-Path (Split-Path $dockerCmd.Source))
     $candidates += (Join-Path $root 'Docker Desktop.exe')
   }
@@ -113,9 +83,6 @@ function Remove-OldBackups([string]$folder) {
     ForEach-Object { Write-Log "Padam backup lama: $($_.Name)"; Remove-Item $_.FullName -Force }
 }
 
-# ---------------------------------------------------------------------------
-# Backup
-# ---------------------------------------------------------------------------
 $WorkDir = Join-Path $BackupRoot "tmp-$Stamp"
 $exitCode = 0
 try {
@@ -134,8 +101,7 @@ try {
   if (-not (Test-DockerRunning)) { Start-DockerDesktop }
 
   New-Item -ItemType Directory -Force $WorkDir | Out-Null
-  # Panggil npx-cli.js terus melalui node (bukan npx.cmd): cmd.exe boleh merosakkan
-  # kata laluan yang mengandungi & ^ % dalam connection string.
+
   $node = (Get-Command node -ErrorAction Stop).Source
   $npxCli = Join-Path (Split-Path $node) 'node_modules\npm\bin\npx-cli.js'
   if (-not (Test-Path $npxCli)) { throw "npx-cli.js tidak dijumpai di $npxCli" }
@@ -158,7 +124,6 @@ try {
     Write-Log ("  {0:N0} KB" -f ((Get-Item $target).Length / 1KB))
   }
 
-  # Semakan ringkas: data mesti ada jadual utama.
   if (-not (Select-String -Path (Join-Path $WorkDir 'data.sql') -Pattern '"public"."applications"' -SimpleMatch -Quiet)) {
     throw 'data.sql tidak mengandungi jadual applications; dump mungkin tidak lengkap.'
   }
@@ -191,6 +156,5 @@ if ($exitCode -eq 0) {
   if (Test-Path $flag) { Remove-Item $flag -Force }
 }
 
-# Simpan log 60 hari
 Get-ChildItem $LogDir -Filter 'backup-*.log' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-60) } | Remove-Item -Force
 exit $exitCode
