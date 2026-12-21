@@ -82,7 +82,7 @@ Tiada alat migration automatik. Setiap fail `.sql` dalam folder `database/` dija
 | `add_application_date_history.sql` | Sejarah tarikh doc sent / follow-up + nota |
 | `add_date_history_edit_delete.sql` | Edit/padam (soft delete) rekod sejarah tarikh oleh super admin |
 | `add_hod_role.sql` | Peranan `hod` dan tanda `can_review` |
-| `restrict_change_requests.sql` | **Baru, belum dijalankan di Supabase.** Pengguna hanya baca request sendiri (kecuali penyemak); penyemak tak boleh putuskan request sendiri |
+| `restrict_change_requests.sql` | Pengguna hanya baca request sendiri (kecuali penyemak); penyemak tak boleh putuskan request sendiri |
 | `merge_duplicate_banks.sql` | Gabung bank berganda (sudah digunakan, commit terakhir) |
 | `add_*.sql` lain, `rename_*`, `fix_*`, `update_*`, `remove_duplicates.sql` | Migration kecil terdahulu |
 | `clear_data_for_testing.sql` | **BAHAYA** — memadam data. Jangan jalankan pada database sebenar |
@@ -108,12 +108,13 @@ Nota lanjut setiap ciri: `docs/features/`.
 
 Selesai pada 20 Dis 2026: peranan HOD, auto-logout dan edit/padam sejarah tarikh di-commit (`f858218`); `add_date_history_edit_delete.sql` dan `add_hod_role.sql` dijalankan di Supabase; versi ini live di Netlify.
 
-1. Jalankan `restrict_change_requests.sql` di Supabase **sebelum** push kod terbaru (HOD Review untuk semua jenis request, halaman My Requests).
-2. Kerja "user friendly" (mesej commit `f858218`) belum siap.
-3. Uji aliran semakan dengan dua akaun: hantar edit dari staff, lulus dari HOD, semak data akhir.
-4. Data HOD Review yang lama tanpa "original snapshot" perlu ditolak dan dihantar semula.
-5. Selepas deploy struktur baru, pastikan `https://mz-facilitybank.netlify.app/database/setup_database.sql` memberi 404. Sebelum ini Netlify menerbitkan seluruh repo, termasuk fail Excel asal dan `setup_database.sql` yang mengandungi data permohonan. Padam deploy lama di Netlify kerana setiap satu masih boleh dibuka melalui URL deploy sendiri.
-6. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna URL baru.
+Selesai pada 21 Dis 2026: `restrict_change_requests.sql` dijalankan di Supabase, struktur kod baru live, repo GitHub ditukar kepada private.
+
+1. Kerja "user friendly" (mesej commit `f858218`) belum siap.
+2. Uji aliran semakan dengan dua akaun: hantar edit dari staff, lulus dari HOD, semak data akhir.
+3. Data HOD Review yang lama tanpa "original snapshot" perlu ditolak dan dihantar semula.
+4. Sehingga 21 Dis 2026, Netlify menerbitkan seluruh repo dan repo GitHub adalah public, termasuk fail Excel asal dan `setup_database.sql` yang mengandungi data permohonan. Kedua-duanya sudah ditutup: hanya `public/` diterbitkan dan repo kini private. Padam deploy lama di Netlify kerana setiap satu masih boleh dibuka melalui URL deploy sendiri.
+5. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna URL baru.
 
 ---
 
