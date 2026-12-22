@@ -7,7 +7,7 @@ Object.assign(App, {
             requests = await DB.fetchMyChangeRequests();
         } catch (error) {
             if (!isCurrent()) return;
-            el.innerHTML = `<div class="empty-state"><h3>Unable to load your requests</h3><p>${esc(error.message)}</p><button class="btn-secondary" id="my-requests-retry">Retry</button></div>`;
+            el.innerHTML = `<div class="empty-state"><h3>Unable to load your requests</h3><p>${esc(UI.errorMessage(error))}</p><button class="btn-secondary" id="my-requests-retry">Retry</button></div>`;
             el.querySelector('button').onclick = () => this.renderMyRequests(el, isCurrent);
             return;
         }

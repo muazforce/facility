@@ -238,7 +238,7 @@ Object.assign(App, {
                 UI.closeModal('modal-app');
                 onSaved();
             } catch (err) {
-                UI.showToast('Error: ' + err.message, 'error');
+                UI.showToast('Error: ' + UI.errorMessage(err), 'error');
             }
             btn.disabled = false;
             btn.textContent = editingId ? 'Update Application' : 'Save Application';

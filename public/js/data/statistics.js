@@ -12,8 +12,6 @@ Object.assign(DB, {
         const totalApproved = apps.reduce((s, a) => s + (['IN FORCE', 'DONE', 'DISCHARGED', 'SETTLED'].includes(a.status) ? this._n(a.total_approved) : 0), 0);
 
         const now = new Date();
-        let slaTotalDays = 0;
-        let slaCount = 0;
         const stuckApps = [];
 
         apps.forEach(a => {
@@ -22,16 +20,11 @@ Object.assign(DB, {
             
             if (startDate) {
                 const days = Math.max(1, Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)));
-                if (['IN FORCE', 'DONE', 'DISCHARGED', 'SETTLED', 'DECLINED', 'DECLINED BY BANK', 'DECLINED BY COMPANY', 'CANCELLED BY BANK'].includes(a.status)) {
-                    slaTotalDays += days;
-                    slaCount++;
-                } else if (days > 14) {
+                if (!['IN FORCE', 'DONE', 'DISCHARGED', 'SETTLED', 'DECLINED', 'DECLINED BY BANK', 'DECLINED BY COMPANY', 'CANCELLED BY BANK'].includes(a.status) && days > 14) {
                     stuckApps.push({ ...a, days_stuck: days });
                 }
             }
         });
-        
-        const avgSlaDays = slaCount > 0 ? Math.round(slaTotalDays / slaCount) : 12;
 
         const statusCount = { 'IN FORCE': done.length, DONE: done.length, DISCHARGED: settled.length, 'IN PROGRESS': inProgress.length, 'ON HOLD': hold.length, 'REVIEW BY HOD': apps.filter(a => a.status === 'REVIEW BY HOD').length, DECLINED: declined.length, 'CANCELLED BY BANK': cancelled.length, PENDING: apps.filter(a => a.status === 'PENDING').length, 'PREPARATION DOC BY FINANCE': apps.filter(a => a.status === 'PREPARATION DOC BY FINANCE').length, 'SUBMISSION DOC TO BANK': apps.filter(a => a.status === 'SUBMISSION DOC TO BANK').length };
 
@@ -104,7 +97,7 @@ Object.assign(DB, {
             }
         });
 
-        return { total, done: done.length, settled: settled.length, cancelled: cancelled.length, inProgress: inProgress.length, declined: declined.length, hold: hold.length, totalRequested, totalApproved, statusCount, bankCounts, companyTotals, declineReasons, yearCounts, monthlyCounts, facilityCounts, avgSlaDays, stuckApps, topCompanyRisk, apps };
+        return { total, done: done.length, settled: settled.length, cancelled: cancelled.length, inProgress: inProgress.length, declined: declined.length, hold: hold.length, totalRequested, totalApproved, statusCount, bankCounts, companyTotals, declineReasons, yearCounts, monthlyCounts, facilityCounts, stuckApps, topCompanyRisk, apps };
     },
 
     async getBankStats(apps) {
@@ -112,9 +105,8 @@ Object.assign(DB, {
         const banks = await this.fetchBanks();
         const bankStats = {};
         banks.forEach(b => {
-            bankStats[b.name] = { bfr_current: b.bfr_current, bfr_previous: b.bfr_previous, requested: 0, approved: 0, count: 0, done: 0, declined: 0, slaDaysTotal: 0, slaCount: 0 };
+            bankStats[b.name] = { bfr_current: b.bfr_current, bfr_previous: b.bfr_previous, requested: 0, approved: 0, count: 0, done: 0, declined: 0 };
         });
-        const now = new Date();
         apps.forEach(a => {
             if (!a.bank || !bankStats[a.bank]) return;
             bankStats[a.bank].requested += this._n(a.total_requested);
@@ -122,19 +114,6 @@ Object.assign(DB, {
             bankStats[a.bank].count++;
             if (['IN FORCE', 'DONE', 'DISCHARGED', 'SETTLED'].includes(a.status)) bankStats[a.bank].done++;
             else if (a.status === 'DECLINED' || a.status === 'DECLINED BY BANK' || a.status === 'DECLINED BY COMPANY' || a.status === 'CANCELLED BY BANK') bankStats[a.bank].declined++;
-
-            const startDate = a.date_doc_sent ? new Date(a.date_doc_sent) : (a.created_at ? new Date(a.created_at) : null);
-            const endDate = a.date_updated ? new Date(a.date_updated) : now;
-            if (startDate) {
-                const days = Math.max(1, Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)));
-                bankStats[a.bank].slaDaysTotal += days;
-                bankStats[a.bank].slaCount++;
-            }
-        });
-
-        Object.keys(bankStats).forEach(name => {
-            const b = bankStats[name];
-            b.avgSla = b.slaCount > 0 ? Math.round(b.slaDaysTotal / b.slaCount) : 10;
         });
 
         return { bankStats, banks };

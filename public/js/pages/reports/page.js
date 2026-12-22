@@ -11,7 +11,7 @@ Object.assign(App, {
             <div class="module-header-bar">
                 <div class="module-title-wrap">
                     <h2>Reports & Executive Analytics</h2>
-                    <p>SLA turnaround duration, portfolio exposure, bank rankings & board-ready reporting</p>
+                    <p>Portfolio exposure, bank rankings & board-ready reporting</p>
                 </div>
                 <div class="summary-pills-bar" style="display:flex;gap:10px">
                     <button class="btn-secondary" id="btn-export-pdf">${this.icons['file-text']} Export Board-Ready PDF</button>
@@ -25,7 +25,7 @@ Object.assign(App, {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 </div>
                 <div class="insight-alert-content">
-                    <div class="insight-alert-title" style="color:#92400e">Operational SLA Alert: ${stuckCount} Stuck Applications (>14 Days)</div>
+                    <div class="insight-alert-title" style="color:#92400e">Attention: ${stuckCount} Applications Stuck Over 14 Days</div>
                     <div class="insight-alert-desc" style="color:#78350f">
                         There are ${stuckCount} financing applications under active processing for over 14 days without decision updates.
                     </div>
@@ -79,7 +79,7 @@ Object.assign(App, {
             </div>
 
             <div class="card" style="margin-bottom:24px">
-                <div class="card-header"><div class="card-header-title">Bank SLA & Performance Ranking</div></div>
+                <div class="card-header"><div class="card-header-title">Bank Performance Ranking</div></div>
                 <div class="card-body" id="bank-summary-table"></div>
             </div>
 
@@ -106,7 +106,6 @@ Object.assign(App, {
                 { label: 'Apps', render: (v, r) => `<span style="font-family:var(--font-mono)">${r.count}</span>` },
                 { label: 'Done', render: (v, r) => `<span style="font-family:var(--font-mono);color:var(--green)">${r.done}</span>` },
                 { label: 'Declined', render: (v, r) => `<span style="font-family:var(--font-mono);color:var(--red)">${r.declined}</span>` },
-                { label: 'Avg SLA', render: (v, r) => `<span style="font-family:var(--font-mono);font-weight:600">${r.avgSla || 10} days</span>` },
                 { label: 'Success Rate', render: (v, r) => {
                     const rate = r.count > 0 ? Math.round((r.done / r.count) * 100) : 0;
                     return `<span class="badge ${rate >= 50 ? 'done' : 'progress'}">${rate}%</span>`;
@@ -141,7 +140,7 @@ Object.assign(App, {
             try {
                 await this.exportReportPdf({ stats, bankEntries: entries, insights });
             } catch (err) {
-                UI.showToast('PDF error: ' + err.message, 'error');
+                UI.showToast('PDF error: ' + UI.errorMessage(err), 'error');
             }
             btn.disabled = false;
             btn.textContent = origText;

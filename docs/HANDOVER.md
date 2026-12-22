@@ -7,7 +7,7 @@ Skop: semua perkara teknikal dan operasi sistem FM Data, selain pemindahan pemil
 
 ## 1. Ringkasan sistem
 
-FM Data ialah sistem web untuk merekod dan memantau permohonan kemudahan pembiayaan syarikat klien dengan bank partner. Ia menggantikan fail Excel `SUMMARY FACILITIES - LATEST.xlsm` (ada dalam `docs/reference/` sebagai rujukan asal).
+FM Data ialah sistem web untuk merekod dan memantau permohonan kemudahan pembiayaan syarikat klien dengan bank partner. Ia menggantikan fail Excel `SUMMARY FACILITIES - LATEST.xlsm` (tidak disimpan dalam repo kerana mengandungi data sebenar; salinan diserahkan berasingan).
 
 | Komponen | Teknologi | Lokasi |
 | --- | --- | --- |
@@ -30,7 +30,6 @@ Library luar dimuatkan dari CDN (jsdelivr, cdnjs, unpkg). Kalau CDN tak dapat di
 | --- | --- |
 | Dashboard | Ringkasan permohonan, kadar kelulusan, pecahan status, bank, syarikat, sebab tolak |
 | Applications | Tambah / edit / lihat / padam permohonan; status, hold & decline reason, discharge, surat pembatalan bank, tarikh doc sent & follow-up berserta nota dan sejarah |
-| Attachments | Senarai lampiran (fail di Cloudinary) |
 | Companies | Senarai syarikat klien dan statistik |
 | Banks & BFR | Bank partner dan kadar BFR |
 | Collateral | Cagaran (hartanah dll.) |
@@ -82,7 +81,7 @@ Selesai pada 21 Dis 2026: `restrict_change_requests.sql` dijalankan di Supabase,
 
 1. Uji aliran semakan dengan dua akaun: hantar edit dari staff, lulus dari HOD, semak data akhir.
 2. Request lama di HOD Review yang tiada data asal dipaparkan dengan nota "cannot be approved" dan tanpa butang Approve. HOD perlu tekan Reject, dan staff berkenaan hantar semula edit tersebut.
-3. Sehingga 21 Dis 2026, Netlify menerbitkan seluruh repo dan repo GitHub adalah public, termasuk fail Excel asal dan `setup_database.sql` yang mengandungi data permohonan. Kedua-duanya sudah ditutup: hanya `public/` diterbitkan dan repo kini private. Padam deploy lama di Netlify kerana setiap satu masih boleh dibuka melalui URL deploy sendiri.
+3. Sehingga 21 Dis 2026, Netlify menerbitkan seluruh repo dan repo GitHub adalah public, termasuk fail Excel asal dan `setup_database.sql` yang mengandungi data permohonan. Hanya `public/` kini diterbitkan. Repo GitHub dijadikan public semula pada 22 Dis 2026 kerana pelan percuma Netlify tidak membina repo private milik organization, jadi fail Excel dan data permohonan dalam `setup_database.sql` telah dikeluarkan dari repo. Versi lama fail tersebut masih ada dalam sejarah commit. Padam deploy lama di Netlify kerana setiap satu masih boleh dibuka melalui URL deploy sendiri.
 4. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna URL baru.
 
 ---
@@ -109,10 +108,10 @@ Backup tidak termasuk dalam serahan ini. Backup harian semasa kontrak dijalankan
 
 | Fail | Isi |
 | --- | --- |
-| `docs/reference/master_document.md` | Dokumen perancangan asal: analisis Excel asal, keputusan teknikal, skema, pelan projek |
 | `docs/project_summary.md` | Ringkasan modul |
-| `docs/reference/documentation_excel_analysis.md` | Analisis struktur Excel |
 | `docs/user-manual/` | Manual pengguna PDF |
+
+Dokumen perancangan asal dan analisis Excel mengandungi data sebenar, jadi ia tidak disimpan dalam repo. Salinannya diserahkan berasingan bersama fail Excel.
 
 ---
 

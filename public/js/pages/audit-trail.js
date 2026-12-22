@@ -92,7 +92,7 @@ Object.assign(App, {
                 if (!isCurrent() || ticket !== version) return;
                 events.innerHTML = '';
                 el.querySelector('#audit-page').textContent = '';
-                message.textContent = `Unable to load audit events: ${error.message}. Use Search audit to retry.`;
+                message.textContent = `Unable to load audit events. ${UI.errorMessage(error)} Use Search audit to retry.`;
             } finally {
                 if (ticket === version) events.setAttribute('aria-busy', 'false');
             }

@@ -26,7 +26,7 @@ Object.assign(App, {
                 await DB.restoreChangeRequest(id);
                 UI.showToast('Decision restored — request is pending again', 'success');
                 load();
-            } catch (err) { UI.showToast('Error restoring: ' + err.message, 'error'); }
+            } catch (err) { UI.showToast('Error restoring: ' + UI.errorMessage(err), 'error'); }
         };
 
         const load = async () => {

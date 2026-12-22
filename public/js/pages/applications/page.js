@@ -122,7 +122,7 @@ Object.assign(App, {
                 UI.showToast(res.queued ? 'Deletion submitted for HOD review. Track it in My Requests.' : 'Application deleted successfully', 'success');
                 loadApps();
             } catch (err) {
-                UI.showToast('Error deleting: ' + err.message, 'error');
+                UI.showToast('Error deleting: ' + UI.errorMessage(err), 'error');
             }
         };
 

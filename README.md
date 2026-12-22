@@ -6,6 +6,6 @@ Sistem web untuk merekod dan memantau permohonan kemudahan pembiayaan syarikat d
 | --- | --- |
 | `public/` | Laman web yang diterbitkan |
 | `database/` | Fail SQL |
-| `docs/` | Dokumen serahan, manual pengguna dan rujukan asal |
+| `docs/` | Dokumen serahan dan manual pengguna |
 | `scripts/` | Skrip backup |
 | `tests/` | Ujian |

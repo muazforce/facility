@@ -56,7 +56,7 @@ Object.assign(DB, {
         const allowed = new Set(Object.keys(template));
         for (const field of ['date_doc_sent_note', 'date_followup_note']) {
             if (payload?.[field] && !allowed.has(field)) {
-                throw new Error('Date notes are not enabled yet. Run add_application_date_history.sql and reload before saving.');
+                throw new Error('Date notes are not enabled yet. Please contact the system admin.');
             }
         }
         const filtered = {};

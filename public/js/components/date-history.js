@@ -111,7 +111,7 @@ Object.assign(UI, {
                         await reload();
                     } catch (error) {
                         const message = form.querySelector('.date-history-form-error');
-                        message.hidden = false; message.textContent = error.message || 'Could not save this record.';
+                        message.hidden = false; message.textContent = UI.errorMessage(error);
                         save.disabled = false; save.textContent = 'Save';
                     }
                 };
@@ -135,7 +135,7 @@ Object.assign(UI, {
                         this.showToast('History record deleted', 'success');
                         await reload();
                     } catch (error) {
-                        this.showToast(error.message || 'Could not delete this record.', 'error');
+                        this.showToast(UI.errorMessage(error), 'error');
                         confirm.disabled = false; confirm.textContent = 'Delete';
                     }
                 };

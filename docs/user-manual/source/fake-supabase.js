@@ -53,7 +53,7 @@
 
     const pending3 = { id: uid(), entity: 'bank', action: 'UPDATE', record_id: banks[4].id, payload: { name: banks[4].name, bfr_current: 6.45, bfr_previous: 6.55 }, before_payload: banks[4], summary: 'Update bank: RHB Bank', status: 'PENDING', requested_by: 'u-staff', requested_by_email: 'aina@syarikat.com.my', created_at: iso(0.5) };
 
-    const pageKeys = ['dashboard', 'applications', 'attachments', 'companies', 'banks', 'reports', 'bos_review', 'review_history', 'audit_trail', 'collateral', 'settings'];
+    const pageKeys = ['dashboard', 'applications', 'companies', 'banks', 'reports', 'bos_review', 'review_history', 'audit_trail', 'collateral', 'settings'];
     const staffAllowed = { review_history: false, audit_trail: false, settings: false };
     const db = {
         companies, banks, collaterals, applications,

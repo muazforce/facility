@@ -112,7 +112,7 @@ Object.assign(App, {
                         UI.showToast(res.queued ? 'Collateral deletion submitted for HOD review. Track it in My Requests.' : 'Collateral deleted', 'success');
                         App.renderCollaterals(el);
                     } catch (err) {
-                        UI.showToast('Error: ' + err.message, 'error');
+                        UI.showToast('Error: ' + UI.errorMessage(err), 'error');
                     }
                 });
             });
@@ -152,7 +152,7 @@ Object.assign(App, {
                     UI.closeModal('modal-collateral');
                     App.renderCollaterals(el);
                 } catch (err) {
-                    UI.showToast('Error: ' + err.message, 'error');
+                    UI.showToast('Error: ' + UI.errorMessage(err), 'error');
                 }
                 btn.disabled = false;
                 btn.textContent = editingCollateralId ? 'Update' : 'Save';

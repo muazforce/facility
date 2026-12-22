@@ -5,7 +5,6 @@ const App = {
     pages: {
         dashboard: { label: 'Dashboard', icon: 'grid' },
         applications: { label: 'Applications', icon: 'file-text' },
-        attachments: { label: 'Attachments', icon: 'file-text' },
         companies: { label: 'Companies', icon: 'briefcase' },
         banks: { label: 'Banks & BFR', icon: 'building' },
         reports: { label: 'Reports', icon: 'bar-chart' },
@@ -127,7 +126,6 @@ const App = {
             switch (page) {
                 case 'dashboard': await this.renderDashboard(content, isCurrent); break;
                 case 'applications': await this.renderApplications(content, param); break;
-                case 'attachments': await this.renderAttachments(content, isCurrent); break;
                 case 'companies': await this.renderCompanies(content); break;
                 case 'banks': await this.renderBanks(content); break;
                 case 'reports': await this.renderReports(content); break;
@@ -141,8 +139,7 @@ const App = {
             }
         } catch (err) {
             if (!isCurrent()) return;
-            content.innerHTML = `<div class="empty-state"><h3>Error loading page</h3><p>${err.message}</p></div>`;
-            console.error(err);
+            content.innerHTML = `<div class="empty-state"><h3>Could not load this page</h3><p>${UI.escapeHtml(UI.errorMessage(err))}</p></div>`;
         }
     },
 

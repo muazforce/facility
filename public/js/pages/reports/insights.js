@@ -50,11 +50,11 @@ Object.assign(App, {
         }));
         insights.push({
             tag: 'Factor 03',
-            title: 'SLA Bottleneck (>14 Days)',
+            title: 'Stuck Over 14 Days',
             value: stuck.length > 0 ? `${stuck.length} Stuck` : 'No Bottleneck',
             reason: topStuck
                 ? `${topStuck.company || '-'} — ${topStuck.days_stuck} days — ${topStuck.hold_reason || topStuck.decline_reason || topStuck.app_details || topStuck.status || 'No reason stated'}`
-                : `Average SLA ${stats.avgSlaDays} days`,
+                : 'No application in progress for more than 14 days',
             apps: stuckApps
         });
 

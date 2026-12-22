@@ -71,7 +71,7 @@ Object.assign(App, {
                 e.target.reset();
                 await this.loadAdminUsers();
             } catch (err) {
-                UI.showToast('Error adding user: ' + err.message, 'error');
+                UI.showToast('Error adding user: ' + UI.errorMessage(err), 'error');
             }
             btn.disabled = false;
             btn.innerHTML = `${this.icons.plus} Add User`;
@@ -113,7 +113,7 @@ Object.assign(App, {
                         UI.showToast('User role updated to ' + Auth.roleLabel(role), 'success');
                         await this.loadAdminUsers();
                     } catch (err) {
-                        UI.showToast('Error: ' + err.message, 'error');
+                        UI.showToast('Error: ' + UI.errorMessage(err), 'error');
                         await this.loadAdminUsers();
                     }
                 });
@@ -127,14 +127,14 @@ Object.assign(App, {
                         UI.showToast(canReview ? 'This staff member can now approve changes' : 'Approval rights removed', 'success');
                         await this.loadAdminUsers();
                     } catch (err) {
-                        UI.showToast('Error: ' + err.message, 'error');
+                        UI.showToast('Error: ' + UI.errorMessage(err), 'error');
                         e.target.checked = !canReview;
                     }
                 });
             });
         } catch (err) {
             document.getElementById('admin-user-list').innerHTML =
-                `<p style="font-size:13px;color:var(--text-muted)">Could not load users: ${err.message}</p>`;
+                `<p style="font-size:13px;color:var(--text-muted)">Could not load users: ${UI.escapeHtml(UI.errorMessage(err))}</p>`;
         }
     }
 });

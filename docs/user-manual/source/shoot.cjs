@@ -84,11 +84,6 @@ const scenes = {
         await firstRowBtn(p2, 'Delete').click(); await p2.waitForTimeout(600);
         await shot(p2, '15-app-delete');
     },
-    async attachments(b) {
-        const p = await newPage(b, 'super_admin');
-        await go(p, 'attachments');
-        await shot(p, '16-attachments');
-    },
     async companies(b) {
         const p = await newPage(b, 'super_admin');
         await go(p, 'companies');

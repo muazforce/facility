@@ -60,6 +60,20 @@ const UI = {
         }[c]));
     },
 
+    errorMessage(err) {
+        if (err) console.error(err);
+        const text = String(err?.message || err || '');
+        const code = String(err?.code || '');
+        const contactAdmin = 'Something went wrong. Please try again, or contact the system admin if it keeps happening.';
+        if (/failed to fetch|networkerror|network request failed|load failed/i.test(text)) return 'Could not connect. Check your internet connection and try again.';
+        if (/jwt|session.*(expired|missing)|not authenticated/i.test(text) || code === 'PGRST301') return 'Your session has expired. Please log in again.';
+        if (code === '23505' || /duplicate key/i.test(text)) return 'This record already exists.';
+        if (code === '23503' || /foreign key/i.test(text)) return 'This record is still used by other records, so it cannot be removed.';
+        if (code === '42501' || /row-level security|permission denied/i.test(text)) return 'You do not have permission to do this.';
+        if (!text || /\.sql\b|supabase|cloudinary|postgres|relation |column |function |schema|constraint|syntax error|PGRST|undefined|null|\bjs\//i.test(text)) return contactAdmin;
+        return text;
+    },
+
     formatCurrency(n) {
         if (!n || isNaN(n)) return 'RM 0';
         return 'RM ' + Number(n).toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 });

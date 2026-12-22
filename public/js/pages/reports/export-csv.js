@@ -17,7 +17,7 @@ Object.assign(App, {
             URL.revokeObjectURL(url);
             UI.showToast('Data exported successfully', 'success');
         } catch (err) {
-            UI.showToast('Export error: ' + err.message, 'error');
+            UI.showToast('Export error: ' + UI.errorMessage(err), 'error');
         }
     }
 });

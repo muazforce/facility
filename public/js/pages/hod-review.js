@@ -5,7 +5,7 @@ Object.assign(App, {
                 await DB.approveChangeRequest(id, document.getElementById(`review-note-${id}`)?.value.trim());
                 UI.showToast('Change approved and applied', 'success');
                 await loadBos();
-            } catch (err) { UI.showToast('Error approving: ' + err.message, 'error'); }
+            } catch (err) { UI.showToast('Error approving: ' + UI.errorMessage(err), 'error'); }
         };
 
         App.rejectChangeRequest = async (id) => {
@@ -13,7 +13,7 @@ Object.assign(App, {
                 await DB.rejectChangeRequest(id, document.getElementById(`review-note-${id}`)?.value.trim());
                 UI.showToast('Change rejected', 'success');
                 await loadBos();
-            } catch (err) { UI.showToast('Error rejecting: ' + err.message, 'error'); }
+            } catch (err) { UI.showToast('Error rejecting: ' + UI.errorMessage(err), 'error'); }
         };
 
         const loadBos = async () => {

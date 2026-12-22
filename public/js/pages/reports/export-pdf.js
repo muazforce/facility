@@ -29,7 +29,6 @@ Object.assign(App, {
                 `<td style="${cellCenter}">${s.count}</td>` +
                 `<td style="${cellCenter}color:#15803d;font-weight:700">${s.done}</td>` +
                 `<td style="${cellCenter}color:#b91c1c">${s.declined}</td>` +
-                `<td style="${cellCenter}">${s.avgSla || 10}d</td>` +
                 `<td style="${cellCenter}">${r}%</td>` +
                 `<td style="${cellRight}">${UI.formatCurrency(s.requested)}</td>` +
                 `<td style="${cellRight}color:#15803d">${UI.formatCurrency(s.approved)}</td>` +
@@ -98,7 +97,7 @@ Object.assign(App, {
 
         const metricCards = '<table style="width:100%;border-collapse:collapse;margin-bottom:18px"><tr>' + [
             ['Total Applications', stats.total, '#0f172a'],
-            ['Average SLA', stats.avgSlaDays + ' days', '#0f172a'],
+            ['In Progress', stats.inProgress, '#0f172a'],
             ['Total Approved', UI.formatCurrency(stats.totalApproved), '#15803d'],
             ['Total Requested', UI.formatCurrency(stats.totalRequested), '#0f172a']
         ].map(([label, value, color]) =>
@@ -164,14 +163,13 @@ Object.assign(App, {
 
         specs.push({
             title: 'Partner Bank Performance & Collateral',
-            subtitle: 'Top partner bank SLA performance and collateral distribution',
-            body: sectionTitle('Top Partner Bank SLA & Performance Ranking') +
+            subtitle: 'Top partner bank performance and collateral distribution',
+            body: sectionTitle('Top Partner Bank Performance Ranking') +
                 tableWrap('<thead><tr>' +
                     '<th style="' + th + '">Bank</th>' +
                     '<th style="' + thCenter + '">Apps</th>' +
                     '<th style="' + thCenter + '">Done</th>' +
                     '<th style="' + thCenter + '">Declined</th>' +
-                    '<th style="' + thCenter + '">SLA</th>' +
                     '<th style="' + thCenter + '">Success</th>' +
                     '<th style="' + thRight + '">Requested</th>' +
                     '<th style="' + thRight + '">Approved</th>' +

@@ -50,6 +50,7 @@ test('audit UI filters, pages, opens full details, escapes data and handles erro
                 return filters.actor_email === 'nobody' ? { events: [], count: 0 } : { events: [event], count: 51 };
             } };
         ` });
+        await addScripts(page, 'ui');
         await addScripts(page, 'app');
         await page.evaluate(() => App.renderAuditTrail(document.getElementById('page-content')));
         assert.equal(await page.locator('.audit-event img').count(), 0);

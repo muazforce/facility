@@ -146,7 +146,7 @@ Object.assign(App, {
                         UI.showToast(res.queued ? 'Company deletion submitted for HOD review. Track it in My Requests.' : 'Company deleted', 'success');
                         App.renderCompanies(el);
                     } catch (err) {
-                        UI.showToast('Error deleting company: ' + err.message, 'error');
+                        UI.showToast('Error deleting company: ' + UI.errorMessage(err), 'error');
                     }
                 });
             });
@@ -172,7 +172,7 @@ Object.assign(App, {
                     UI.showToast(res.queued ? `Company "${companyName}" submitted for HOD review. Track it in My Requests.` : `Company "${companyName}" added`, 'success');
                     App.renderCompanies(el);
                 } catch (err) {
-                    UI.showToast('Error adding company: ' + err.message, 'error');
+                    UI.showToast('Error adding company: ' + UI.errorMessage(err), 'error');
                 }
             });
         };

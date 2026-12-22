@@ -138,7 +138,7 @@ Object.assign(App, {
             const url = await DB.getCancellationLetterUrl(path);
             window.open(url, '_blank', 'noopener');
         } catch (err) {
-            UI.showToast('Error opening letter: ' + err.message, 'error');
+            UI.showToast('Error opening letter: ' + UI.errorMessage(err), 'error');
         }
     }
 });

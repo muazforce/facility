@@ -89,7 +89,7 @@ Object.assign(App, {
             document.getElementById('stat-companies').textContent = companies.length;
             document.getElementById('stat-banks').textContent = banks.length;
             document.getElementById('stat-requested').textContent = UI.formatCurrency(stats.totalRequested);
-        } catch (err) { UI.showToast('Could not load stats: ' + err.message, 'error'); }
+        } catch (err) { UI.showToast('Could not load stats: ' + UI.errorMessage(err), 'error'); }
 
         if (isSuperAdmin) {
             this.loadAdminPagePermissions();
@@ -110,7 +110,7 @@ Object.assign(App, {
                 a.click();
                 URL.revokeObjectURL(url);
                 UI.showToast('Data exported successfully','success');
-            } catch(err) { UI.showToast('Export error: ' + err.message, 'error'); }
+            } catch(err) { UI.showToast('Export error: ' + UI.errorMessage(err), 'error'); }
         });
     },
 
@@ -123,11 +123,11 @@ Object.assign(App, {
         const role = roleSelect?.value || 'staff';
         try {
             const perms = (await DB.fetchPagePermissions(role))
-                .filter(p => p.page_key !== 'bos_review')
+                .filter(p => p.page_key !== 'bos_review' && this.pages[p.page_key])
                 .sort((a, b) => Object.keys(this.pages).indexOf(a.page_key) - Object.keys(this.pages).indexOf(b.page_key));
             const container = document.getElementById('admin-page-permissions');
             if (!perms.length) {
-                container.innerHTML = `<p style="font-size:13px;color:var(--text-muted)">No page settings for this role yet. Run add_hod_role.sql in Supabase.</p>`;
+                container.innerHTML = `<p style="font-size:13px;color:var(--text-muted)">No page settings found for this role. Please contact the system admin.</p>`;
                 return;
             }
             container.innerHTML = perms.map(p => {
@@ -154,7 +154,7 @@ Object.assign(App, {
                         await DB.updatePagePermission(permId, isAllowed);
                         this._pagePermissions = null;
                     } catch (err) {
-                        UI.showToast('Error: ' + err.message, 'error');
+                        UI.showToast('Error: ' + UI.errorMessage(err), 'error');
                         e.target.checked = !isAllowed;
                         label.textContent = !isAllowed ? 'Allowed' : 'Blocked';
                     }
@@ -162,7 +162,7 @@ Object.assign(App, {
             });
         } catch (err) {
             document.getElementById('admin-page-permissions').innerHTML =
-                `<p style="font-size:13px;color:var(--text-muted)">Could not load permissions: ${err.message}</p>`;
+                `<p style="font-size:13px;color:var(--text-muted)">Could not load permissions: ${UI.escapeHtml(UI.errorMessage(err))}</p>`;
         }
     },
 
@@ -191,7 +191,7 @@ Object.assign(App, {
                     try {
                         await DB.updateChartVisibility(chartId, isVisible);
                     } catch (err) {
-                        UI.showToast('Error: ' + err.message, 'error');
+                        UI.showToast('Error: ' + UI.errorMessage(err), 'error');
                         e.target.checked = !isVisible;
                         label.textContent = !isVisible ? 'Visible' : 'Hidden';
                     }
@@ -199,7 +199,7 @@ Object.assign(App, {
             });
         } catch (err) {
             document.getElementById('admin-chart-visibility').innerHTML =
-                `<p style="font-size:13px;color:var(--text-muted)">Could not load chart settings: ${err.message}</p>`;
+                `<p style="font-size:13px;color:var(--text-muted)">Could not load chart settings: ${UI.escapeHtml(UI.errorMessage(err))}</p>`;
         }
     }
 });

@@ -112,63 +112,6 @@ ON CONFLICT (name) DO UPDATE SET
   bfr_previous = EXCLUDED.bfr_previous,
   updated_at   = NOW();
 
-INSERT INTO applications (category, company, year_application, bank, bfr, type_facility, name_facility, collateral, profit_rate, rate_tenure, status, app_details, progress, date_doc_sent, date_updated, total_requested, total_approved) VALUES
-  ('COMPANY', 'MUAZ FORCE SDN BHD', 2022, 'Standard Chartered', '6.45%', 'TERM LOAN', 'PEMULIH GGS', '80% SJPP, 20% FD', '3.75%', '7 YEARS', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-06-09', '2026-06-30', 2000000, 2000000),
-  ('COMPANY', 'MUAZ FORCE SDN BHD', 2023, 'Bank Rakyat', '6.58%', 'OVERDRAFT', 'CM Cash Line-i', '80% SJPP, 20% FD', 'BFR + 1%', 'MONTHLY / 5 YEARS', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2023-03-04', '2026-06-30', 3000000, 2000000),
-  ('COMPANY', 'MUAZ FORCE SDN BHD', 2024, 'Bank Rakyat', '6.58%', 'CAPITAL FINANCING', 'WCF-i', '80% SJPP, 20% FD', 'BFR + 0.75%', 'MONTHLY / 7 YEARS', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2024-08-12', '2026-06-30', 2000000, 2000000),
-  ('COMPANY', 'AFRA SERVICES SDN BHD', 2022, 'Bank Rakyat', '6.58%', 'OVERDRAFT', 'CM Cash Line-i', '80% SJPP, 20% FD', 'BFR + 1%', 'MONTHLY', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-07-14', '2026-06-30', 800000, 800000),
-  ('COMPANY', 'FIRST ALLIED SECURITY SERVICES SDN BHD', 2022, 'Bank Rakyat', '6.58%', 'OVERDRAFT', 'CM Cash Line-i', '80% SJPP, 20% FD', 'BFR + 1%', 'MONTHLY', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-10-07', '2026-06-30', 500000, 500000),
-  ('COMPANY', 'FIRST ALLIED SECURITY SERVICES SDN BHD', 2022, 'Maybank', '6.40%', 'OVERDRAFT', 'OD-i', '80% SJPP, 20% FD', 'BFR + 1.25%', 'MONTHLY', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-10-10', '2026-06-30', 1000000, 500000),
-  ('COMPANY', 'NELANG SECURITY SDN BHD', 2022, 'MBSB Bank', '6.50%', 'TERM LOAN', 'PEMULIH', '80% SJPP, 20% FD', '3.75%', '7 YEARS', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-12-14', '2026-06-30', 800000, 500000),
-  ('COMPANY', 'MSA SINAR ENTERPRISE', 2022, 'SME Bank', '6.75%', 'TERM LOAN', 'PEMULIH', '80% SJPP, 20% FD', '3.75%', '7 YEARS', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-01-04', '2026-06-30', 1000000, 200000),
-  ('COMPANY', 'MUAZ MAJU SDN BHD', 2022, 'Affin Bank', '6.56%', 'OVERDRAFT', 'AFFIN Tawarruq Cash Line-i', '80% SJPP', 'BFR + 1.5%', 'MONTHLY', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-06-18', '2026-06-30', 5000000, 2500000),
-  ('COMPANY', 'COMMITTED SECURITY SDN BHD', 2022, 'MBSB Bank', '6.50%', 'TERM LOAN', 'PEMULIH', '80% SJPP, 20% FD', '3.75%', '7 YEARS', 'IN FORCE', 'DISBURSED & READY TO USE', 100, '2022-06-24', '2026-06-30', 550000, 550000);
-
-INSERT INTO applications (category, company, year_application, bank, bfr, type_facility, name_facility, collateral, profit_rate, rate_tenure, status, app_details, progress, date_doc_sent, date_updated, total_requested, total_approved) VALUES
-  ('COMPANY', 'COMMITTED FIREARMS SDN BHD', 2025, 'Affin Bank', '6.56%', 'LETTER OF CREDIT', 'LC-i', 'FD', 'BFR + 1%', 'MONTHLY', 'IN PROGRESS', 'PROCESSING AT BANK', 50, '2025-03-15', '2025-11-17', 5000000, NULL),
-  ('COMPANY', 'COMMITTED FIREARMS SDN BHD', 2025, 'RHB Bank', '6.45%', 'LETTER OF CREDIT', 'LC-i', 'FD', 'BFR + 1%', 'MONTHLY', 'IN PROGRESS', 'PROCESSING AT BANK', 50, '2025-03-20', '2025-11-17', 1000000, 300000),
-  ('COMPANY', 'AFRA SERVICES SDN BHD', 2025, 'Maybank', '6.40%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1%', 'MONTHLY', 'IN PROGRESS', 'PROCESSING AT BANK', 60, '2025-06-10', '2025-11-17', NULL, NULL),
-  ('COMPANY', 'COMMITTED FIREARMS SDN BHD', 2025, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', '5 YEARS', 'HOLD', 'WAITING BOSS APPROVAL', 30, '2025-10-10', '2025-11-17', 750000, NULL),
-  ('COMPANY', 'SULIMI', 2025, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', '5 YEARS', 'HOLD', 'WAITING BOSS APPROVAL', 30, '2025-10-10', '2025-11-17', 750000, NULL),
-  ('COMPANY', 'MUAZ SERVICES', 2025, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', '5 YEARS', 'HOLD', 'WAITING BOSS APPROVAL', 30, '2025-10-10', '2025-11-17', 750000, NULL);
-
-INSERT INTO applications (category, company, year_application, bank, bfr, type_facility, name_facility, collateral, profit_rate, status, app_details, progress, date_doc_sent, date_updated, total_requested, total_approved, decline_reason) VALUES
-  ('COMPANY', 'MUAZ FORCE SDN BHD', 2023, 'Maybank', '6.40%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2023-04-12', '2025-07-16', 2000000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'MUAZ MAJU SDN BHD', 2023, 'Maybank', '6.40%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2023-06-15', '2025-07-16', 2000000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'MUAZ MAJU SDN BHD', 2023, 'CIMB Bank', '6.60%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1.5%', 'DECLINED BY BANK', 'DIDN''T PASS SCORING', 0, '2023-08-01', '2025-07-16', 2000000, NULL, 'DIDN''T PASS SCORING'),
-  ('COMPANY', 'AFRA SERVICES SDN BHD', 2023, 'CIMB Bank', '6.60%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1.5%', 'DECLINED BY BANK', 'DIDN''T PASS SCORING', 0, '2023-08-15', '2025-07-16', 1000000, NULL, 'DIDN''T PASS SCORING'),
-  ('COMPANY', 'FIRST ALLIED SECURITY SERVICES SDN BHD', 2023, 'CIMB Bank', '6.60%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1.5%', 'DECLINED BY BANK', 'DIDN''T PASS SCORING', 0, '2023-08-20', '2025-07-16', 800000, NULL, 'DIDN''T PASS SCORING'),
-  ('COMPANY', 'NELANG SECURITY SDN BHD', 2023, 'CIMB Bank', '6.60%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1.5%', 'DECLINED BY BANK', 'DIDN''T PASS SCORING', 0, '2023-09-01', '2025-07-16', 500000, NULL, 'DIDN''T PASS SCORING'),
-  ('COMPANY', 'TOUGH SECURITY SDN BHD', 2023, 'Maybank', '6.40%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2023-07-05', '2025-07-16', 500000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'PATRIOT PROTECTION & SECURITY SDN BHD', 2023, 'Maybank', '6.40%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2023-07-10', '2025-07-16', 500000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'GOLDEN IZZ ENTERPRISE', 2024, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2024-02-05', '2025-07-16', 750000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'SYAZA TRADING', 2024, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2024-02-10', '2025-07-16', 750000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'COMMITTED SECURITY SDN BHD', 2024, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2024-02-15', '2025-07-16', 750000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'AL BASSYASYAH ENTERPRISE', 2024, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2024-02-20', '2025-07-16', 750000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'ALRAZIA ENTERPRISE', 2024, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', 'DECLINED BY BANK', 'RUN OUT OF FUND', 0, '2024-02-25', '2025-07-16', 750000, NULL, 'RUN OUT OF FUND'),
-  ('COMPANY', 'BLUEPEARL ASM RESOURCES', 2024, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', 'DECLINED BY COMPANY', 'COLLATERAL USING SINKING FUND', 0, '2024-03-05', '2025-07-16', 500000, NULL, 'COLLATERAL USING SINKING FUND'),
-  ('COMPANY', 'IZHORA KLADER TRADING', 2024, 'Affin Bank', '6.56%', 'TERM LOAN', 'AFFIN SME SRF', '80% SJPP', '3.75%', 'DECLINED BY COMPANY', 'COLLATERAL USING SINKING FUND', 0, '2024-03-10', '2025-07-16', 500000, NULL, 'COLLATERAL USING SINKING FUND');
-
-INSERT INTO applications (category, company, year_application, bank, bfr, type_facility, name_facility, collateral, profit_rate, rate_tenure, status, app_details, progress, date_updated, total_requested, property_detail) VALUES
-  ('PROPERTY', 'MUAZ MAJU SDN BHD', 2022, 'Maybank', '6.40%', 'TERM LOAN', 'PROPERTY LOAN', 'PROPERTY', 'BFR + 1%', '20 YEARS', 'IN PROGRESS', 'PROCESSING', 50, '2026-06-30', 3500000, 'Shoplot 4 Tingkat Setapak RM 3.5J'),
-  ('PROPERTY', 'MUAZ MAJU SDN BHD', 2022, 'Affin Bank', '6.56%', 'OVERDRAFT', 'OD-i', '80% SJPP, 20% FD', 'BFR + 1.5%', 'MONTHLY', 'ON HOLD', 'WAITING DOCUMENT', 20, '2026-06-30', 500000, 'Shoplot 4 Tingkat Setapak RM 3.5J'),
-  ('PROPERTY', 'MUAZ MAJU SDN BHD', 2023, 'Maybank', '6.40%', 'TERM LOAN', 'PROPERTY LOAN', 'PROPERTY', 'BFR + 1%', '20 YEARS', 'ON HOLD', 'WAITING DOCUMENT', 10, '2026-06-30', 4400000, 'Bungalow Cheras RM 4.4J'),
-  ('COMPANY', 'PATRIOT PROTECTION & SECURITY SDN BHD', 2022, 'Maybank', '6.40%', 'OVERDRAFT', 'CM CASH LINE-i', '80% SJPP', 'BFR + 1%', 'MAX 10 YEARS', 'ON HOLD', 'PENDING DOCS SUBMISSION (DIRECTOR CONSENT FORM SIGNATURE)', 10, '2026-06-30', 2000000, NULL),
-  ('COMPANY', 'GOLDEN IZZ ENTERPRISE', 2022, 'Maybank', '6.40%', 'OVERDRAFT', 'CM CASH LINE-i', '80% SJPP', 'BFR + 1%', 'MAX 10 YEARS', 'ON HOLD', 'PENDING DOCS SUBMISSION (DIRECTOR CONSENT FORM SIGNATURE)', 10, '2026-06-30', 1500000, NULL),
-  ('COMPANY', 'COMMITTED SECURITY SDN BHD', 2022, 'Maybank', '6.40%', 'OVERDRAFT', 'CM CASH LINE-i', '80% SJPP', 'BFR + 1%', 'MAX 10 YEARS', 'ON HOLD', 'PENDING DOCS SUBMISSION (DIRECTOR CONSENT FORM SIGNATURE)', 10, '2026-06-30', 1800000, NULL),
-  ('COMPANY', 'TOUGH SECURITY SDN BHD', 2022, 'Maybank', '6.40%', 'OVERDRAFT', 'CM CASH LINE-i', '80% SJPP', 'BFR + 1%', 'MAX 10 YEARS', 'ON HOLD', 'PENDING DOCS SUBMISSION (DIRECTOR CONSENT FORM SIGNATURE)', 10, '2026-06-30', 1200000, NULL),
-  ('COMPANY', 'AFRA SERVICES SDN BHD', 2022, 'Maybank', '6.40%', 'OVERDRAFT', 'CM CASH LINE-i', '80% SJPP', 'BFR + 1%', 'MAX 10 YEARS', 'ON HOLD', 'PENDING DOCS SUBMISSION (DIRECTOR CONSENT FORM SIGNATURE)', 10, '2026-06-30', 1000000, NULL),
-  ('COMPANY', 'COMMITTED FIREARMS SDN BHD', 2023, 'Maybank', '6.40%', 'OVERDRAFT', 'OD-i', '80% SJPP', 'BFR + 1%', 'MONTHLY', 'IN PROGRESS', 'PROCESSING AT BANK', 40, '2026-06-30', 2500000, NULL),
-  ('COMPANY', 'NELANG SECURITY SDN BHD', 2023, 'Maybank', '6.40%', 'OVERDRAFT', 'CM CASH LINE-i', '80% SJPP', 'BFR + 1%', 'MAX 10 YEARS', 'IN PROGRESS', 'PROCESSING AT BANK', 40, '2026-06-30', 2000000, NULL);
-
-INSERT INTO applications (category, company, year_application, bank, type_facility, name_facility, status, app_details, progress, date_updated) VALUES
-  ('ASSET', 'ATLAS MOTIONS SDN BHD', 2025, 'UOB Bank', 'ASSET FINANCING', 'GAMODA', 'PENDING', 'PENDING PROCESS', 30, '2026-06-30'),
-  ('ASSET', 'ATLAS MOTIONS SDN BHD', 2025, 'Public Bank', 'ASSET FINANCING', 'GAMODA', 'PENDING', 'PENDING PROCESS', 30, '2026-06-30');
-
-INSERT INTO bos_review (bank_name, type_facility, name_facility, loan_limit, profit_rate, tenure, collateral, takaful, legal_fee, total_offered, status, notes) VALUES
-  ('Affin Bank', 'OVERDRAFT', 'AFFIN Tawarruq Cash Line-i', 'RM 500,000 AND ABOVE', 'BFR 6.56% + Spread 0.5% - 2.5%', 'MONTHLY', 'FD / SJPP', 'TAKAFUL FEE RM 500', 'LEGAL FEE RM 3,000', 500000, 'PENDING REVIEW', 'Cash line facility for working capital. Suitable for companies with strong CCRIS.'),
-  ('Affin Bank', 'TERM LOAN', 'AFFIN SME SRF', 'RM 750,000', 'FIXED 3.75%', '5 YEARS', '80% SJPP / CGC', 'TBS', 'TBS', 750000, 'PENDING REVIEW', 'Government subsidy program. Fixed low rate. Suitable for SME expansion.');
-
 CREATE TABLE IF NOT EXISTS collaterals (
   id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name        TEXT NOT NULL UNIQUE,
@@ -302,7 +245,6 @@ CREATE POLICY "Super admin can update chart_visibility"
 INSERT INTO page_permissions (role, page_key, is_allowed) VALUES
   ('staff', 'dashboard', true),
   ('staff', 'applications', true),
-  ('staff', 'attachments', true),
   ('staff', 'companies', true),
   ('staff', 'banks', true),
   ('staff', 'reports', true),

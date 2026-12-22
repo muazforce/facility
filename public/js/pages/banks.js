@@ -101,7 +101,7 @@ Object.assign(App, {
                 UI.showToast(res.queued ? 'Bank deletion submitted for HOD review. Track it in My Requests.' : 'Bank deleted successfully', 'success');
                 App.renderBanks(el);
             } catch (err) {
-                UI.showToast('Error deleting bank: ' + err.message, 'error');
+                UI.showToast('Error deleting bank: ' + UI.errorMessage(err), 'error');
             }
         };
 
@@ -120,7 +120,7 @@ Object.assign(App, {
                 UI.closeModal('modal-bank');
                 App.renderBanks(el);
             } catch (err) {
-                UI.showToast('Error: ' + err.message, 'error');
+                UI.showToast('Error: ' + UI.errorMessage(err), 'error');
             }
             btn.disabled = false;
             btn.textContent = editingBankId ? 'Update Bank' : 'Save Bank';
