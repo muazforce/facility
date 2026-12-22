@@ -11,7 +11,7 @@ FM Data ialah sistem web untuk merekod dan memantau permohonan kemudahan pembiay
 
 | Komponen | Teknologi | Lokasi |
 | --- | --- | --- |
-| Frontend | HTML + Vanilla JavaScript + CSS (tiada build step) | `public/` (struktur dan panduan ubah kod: `README.md`) |
+| Frontend | HTML + Vanilla JavaScript + CSS (tiada build step) | `public/` |
 | Halaman awam | Landing page | `public/landing.html`, `public/css/landing.css`, `public/js/landing.js` |
 | Database + login | Supabase (PostgreSQL, Auth, Row Level Security) | `public/js/config/supabase.js` (URL projek + anon key) |
 | Simpanan fail lampiran | Cloudinary (unsigned upload) | `public/js/config/cloudinary.js` |
@@ -59,7 +59,7 @@ Peraturan penting:
 - Edit oleh staff tidak mengubah data asal sehingga orang **lain** meluluskannya. Penolakan hanya menutup permintaan.
 - HOD Review memaparkan semua jenis request yang boleh dilaksanakan: permohonan (tambah/ubah/padam), syarikat (tambah/padam), bank dan collateral (tambah/ubah/padam).
 - Staff hanya nampak request sendiri (My Requests). Penyemak nampak semua.
-- Akaun yang tak aktif 45 minit akan dilog keluar automatik (amaran 2 minit sebelum) — `public/js/core/idle.js`.
+- Akaun yang tak aktif 45 minit akan dilog keluar automatik (amaran 2 minit sebelum).
 - Audit trail tidak merekod login/logout, paparan halaman, muat turun, atau cubaan yang gagal. Ia juga bukan storan kalis-ubah: pemilik database masih boleh mematikan trigger.
 
 ---
@@ -70,37 +70,7 @@ Jadual utama: `applications`, `companies`, `banks`, `collaterals`, `bos_review` 
 
 Semua peraturan akses dikuatkuasakan dalam database (RLS, trigger, fungsi RPC), bukan hanya di skrin. Jangan buka akses jadual terus kepada pengguna tanpa semak semula polisi.
 
-### Fail SQL (migration) — dijalankan manual di Supabase SQL Editor
-
-Tiada alat migration automatik. Setiap fail `.sql` dalam folder `database/` dijalankan dengan tangan. Urutan penuh untuk database kosong ada dalam `database/README.md`. Kebanyakannya selamat dijalankan semula (transactional).
-
-| Fail (dalam `migrations/` atau `maintenance/`) | Fungsi |
-| --- | --- |
-| `setup_database.sql` | Skema asas (pemasangan baru) |
-| `install_hod_audit.sql` | Pemasang lengkap HOD Review + Audit Trail (gabungan `prepare_review_audit.sql`, `add_change_requests_table.sql`, `add_application_edit_review.sql`, `add_audit_trail.sql`). Kalau ubah salah satu sumber, kemas kini installer ini juga |
-| `enable_super_admin_instant_changes.sql` | Super admin simpan terus tanpa semakan |
-| `add_application_date_history.sql` | Sejarah tarikh doc sent / follow-up + nota |
-| `add_date_history_edit_delete.sql` | Edit/padam (soft delete) rekod sejarah tarikh oleh super admin |
-| `add_hod_role.sql` | Peranan `hod` dan tanda `can_review` |
-| `restrict_change_requests.sql` | Pengguna hanya baca request sendiri (kecuali penyemak); penyemak tak boleh putuskan request sendiri |
-| `merge_duplicate_banks.sql` | Gabung bank berganda (sudah digunakan, commit terakhir) |
-| `add_*.sql` lain, `rename_*`, `fix_*`, `update_*`, `remove_duplicates.sql` | Migration kecil terdahulu |
-| `clear_data_for_testing.sql` | **BAHAYA** — memadam data. Jangan jalankan pada database sebenar |
-| `backup_data.sql` | Skrip backup lama |
-
-Urutan untuk ciri semakan: `install_hod_audit.sql`, `enable_super_admin_instant_changes.sql`, `add_application_date_history.sql`, `add_date_history_edit_delete.sql`, `add_hod_role.sql`, `restrict_change_requests.sql`.
-
-Cara guna skrip data:
-- `merge_duplicate_banks.sql`: ambil backup dahulu. Query pertama (`WITH ... SELECT`, sebelum `BEGIN`) ialah preview; jalankan itu dahulu, kemudian blok `BEGIN` hingga `COMMIT`, dan akhir sekali query semakan di bawahnya.
-- `remove_duplicates.sql`: jalankan query `SELECT` pertama untuk semak, kemudian `DELETE`, kemudian query semakan terakhir.
-- `clear_data_for_testing.sql`: memadam semua rekod `applications` dan `bos_review`. Jalankan `backup_data.sql` atau `scripts/backup-db.ps1` dahulu.
-
-Nota kod:
-- Tempoh log keluar automatik ditetapkan oleh `TIMEOUT_MS` dalam `public/js/core/idle.js`. Mesej di `public/pages/login.html` juga menyebut 45 minit.
-- Halaman yang tiada baris dalam `page_permissions` ditolak secara automatik. HOD Review tidak ikut jadual ini; ia ikut `Auth.isReviewer()`.
-- `Auth.isReviewer()` dan fungsi SQL `can_review_application_edits()` mesti ikut peraturan yang sama.
-
-Nota lanjut setiap ciri: `docs/features/`.
+Fail SQL ada dalam folder `database/`. **Amaran:** `clear_data_for_testing.sql` memadam semua rekod permohonan. Jangan jalankan pada database sebenar.
 
 ---
 
@@ -108,29 +78,18 @@ Nota lanjut setiap ciri: `docs/features/`.
 
 Selesai pada 20 Dis 2026: peranan HOD, auto-logout dan edit/padam sejarah tarikh di-commit (`f858218`); `add_date_history_edit_delete.sql` dan `add_hod_role.sql` dijalankan di Supabase; versi ini live di Netlify.
 
-Selesai pada 21 Dis 2026: `restrict_change_requests.sql` dijalankan di Supabase, struktur kod baru live, repo GitHub ditukar kepada private.
+Selesai pada 21 Dis 2026: `restrict_change_requests.sql` dijalankan di Supabase, struktur kod baru live, repo GitHub ditukar kepada private. Kerja paparan "user friendly" telah siap dalam commit `79785a5`.
 
-1. Kerja "user friendly" (mesej commit `f858218`) belum siap.
-2. Uji aliran semakan dengan dua akaun: hantar edit dari staff, lulus dari HOD, semak data akhir.
-3. Data HOD Review yang lama tanpa "original snapshot" perlu ditolak dan dihantar semula.
-4. Sehingga 21 Dis 2026, Netlify menerbitkan seluruh repo dan repo GitHub adalah public, termasuk fail Excel asal dan `setup_database.sql` yang mengandungi data permohonan. Kedua-duanya sudah ditutup: hanya `public/` diterbitkan dan repo kini private. Padam deploy lama di Netlify kerana setiap satu masih boleh dibuka melalui URL deploy sendiri.
-5. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna URL baru.
+1. Uji aliran semakan dengan dua akaun: hantar edit dari staff, lulus dari HOD, semak data akhir.
+2. Request lama di HOD Review yang tiada data asal dipaparkan dengan nota "cannot be approved" dan tanpa butang Approve. HOD perlu tekan Reject, dan staff berkenaan hantar semula edit tersebut.
+3. Sehingga 21 Dis 2026, Netlify menerbitkan seluruh repo dan repo GitHub adalah public, termasuk fail Excel asal dan `setup_database.sql` yang mengandungi data permohonan. Kedua-duanya sudah ditutup: hanya `public/` diterbitkan dan repo kini private. Padam deploy lama di Netlify kerana setiap satu masih boleh dibuka melalui URL deploy sendiri.
+4. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna URL baru.
 
 ---
 
 ## 6. Backup
 
-- Skrip: `scripts/backup-db.ps1` — dump `roles.sql`, `schema.sql`, `data.sql` melalui Supabase CLI, zip ke `%USERPROFILE%\Backups\Facility`, simpan 30 salinan terkini. Perlukan Docker Desktop dan Node.js.
-- Connection string database disimpan **dienkripsi untuk akaun Windows saya sahaja** (`%USERPROFILE%\.facility\backup-db.xml`). Pada komputer pengganti, jalankan sekali:
-
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -SetConnection
-  ```
-
-  kemudian jadualkan backup (Task Scheduler) dan, jika boleh, `-MirrorPath` ke cakera luar.
-- **Backup sedia ada berada dalam laptop saya.** Salin folder `Backups\Facility` ke lokasi jabatan sebelum laptop dipulangkan.
-- Fail `LAST_BACKUP_FAILED.txt` muncul dalam folder backup jika backup terakhir gagal.
-- Pelan percuma Supabase menjeda projek yang tidak aktif dan tidak menyediakan backup harian automatik; itulah sebab skrip ini wujud.
+Backup tidak termasuk dalam serahan ini. Backup harian semasa kontrak dijalankan dari laptop saya dan berhenti pada 21 Disember 2026. Pelan percuma Supabase tidak menyediakan backup harian automatik, jadi syarikat perlu menggunakan Supabase Pro atau melantik orang untuk menguruskannya. Backup terakhir yang berjaya bertarikh 20 Disember 2026.
 
 ---
 
@@ -142,38 +101,22 @@ Selesai pada 21 Dis 2026: `restrict_change_requests.sql` dijalankan di Supabase,
 | Cloudinary unsigned preset dalam `public/js/config/cloudinary.js` | Sesiapa yang tahu preset boleh muat naik fail. Pertimbangkan hadkan jenis/saiz fail di tetapan preset Cloudinary |
 | `.env` | Kata laluan akaun ujian Playwright. Tidak masuk git. Tukar kata laluan akaun ujian selepas saya keluar |
 | Akaun super admin | `install_hod_audit.sql` menetapkan emel saya sebagai super admin. Lantik sekurang-kurangnya satu super admin lain, kemudian turunkan/nyahaktif akaun saya |
-| Kata laluan database Supabase | Tukar (reset) selepas saya keluar, kemudian kemas kini connection string backup |
+| Kata laluan database Supabase | Tukar (reset) selepas saya keluar, kemudian berikan kepada orang yang menjalankan backup |
 
 ---
 
-## 8. Cara menjalankan dan menguji
-
-```powershell
-npm install
-npm start                # http://localhost:8080
-npm test                 # ujian unit, SQL dan skrin
-npm run test:e2e         # E2E, perlukan .env dengan akaun ujian
-```
-
-Tiada build step. Netlify deploy automatik setiap kali push ke `main`. Kod tidak menggunakan environment variable Netlify. Jalankan migration SQL baru di Supabase **sebelum** push kod yang bergantung padanya.
-
----
-
-## 9. Dokumen rujukan dalam repo
+## 8. Dokumen rujukan dalam repo
 
 | Fail | Isi |
 | --- | --- |
-| `README.md` | Struktur kod dan panduan mengubahnya |
-| `database/README.md` | Urutan dan kegunaan fail SQL |
 | `docs/reference/master_document.md` | Dokumen perancangan asal: analisis Excel asal, keputusan teknikal, skema, pelan projek |
 | `docs/project_summary.md` | Ringkasan modul |
 | `docs/reference/documentation_excel_analysis.md` | Analisis struktur Excel |
-| `docs/features/` | Cara pasang dan had setiap ciri |
-| `docs/user-manual/` | Manual pengguna PDF + sumber untuk jana semula |
+| `docs/user-manual/` | Manual pengguna PDF |
 
 ---
 
-## 10. Senarai semak serahan
+## 9. Senarai semak serahan
 
 - [x] Commit dan push semua perubahan
 - [x] Jalankan migration tertunda dan deploy ke Netlify
@@ -185,7 +128,8 @@ Tiada build step. Netlify deploy automatik setiap kali push ke `main`. Kod tidak
 - [ ] Kemas kini Site URL di Supabase > Authentication > URL Configuration
 - [ ] Nyahaktif / turunkan akaun super admin saya
 - [ ] Tukar kata laluan database Supabase dan akaun ujian
-- [ ] Pindahkan folder backup ke lokasi jabatan; sediakan skrip backup di komputer pengganti
+- [ ] Serahkan salinan backup terakhir kepada jabatan, kemudian padam dari laptop saya
+- [ ] Syarikat tetapkan siapa yang bertanggungjawab untuk backup (bahagian 6)
 - [ ] Serahkan manual pengguna kepada pengguna
 - [ ] Sesi walkthrough dengan pengganti / HOD
 - [ ] Keluarkan akaun saya dari Supabase org, Cloudinary, GitHub org `muazforce`

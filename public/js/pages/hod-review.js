@@ -25,6 +25,7 @@ Object.assign(App, {
             const fieldLabels = App.requestFieldLabels;
             const actionClass = { CREATE: 'done', UPDATE: 'progress', DELETE: 'declined' };
             const currencyKeys = ['total_requested', 'total_approved', 'total_offered'];
+            const missingOriginal = cr => cr.entity === 'application' && cr.action === 'UPDATE' && !cr.before_payload;
             const renderChangeFields = (cr) => {
                 if (cr.action === 'DELETE') return `<div class="bos-notes-box">This ${esc((App.entityLabels[cr.entity] || cr.entity).toLowerCase())} record will be permanently deleted.</div>`;
                 const fmtVal = (k, v) => {
@@ -94,10 +95,11 @@ Object.assign(App, {
                                         cr.payload?.name_facility ?? cr.before_payload?.name_facility,
                                         cr.payload?.bank ?? cr.before_payload?.bank
                                     ] : [cr.payload?.name ?? cr.before_payload?.name]).filter(Boolean).join(' · '))}</div>
+                                    ${missingOriginal(cr) ? `<div class="bos-notes-box">Original data was not recorded for this old request, so it cannot be approved. Reject it and ask ${esc(cr.requested_by_email || 'the staff member')} to submit the edit again.</div>` : ''}
                                     <div class="bos-card-actions">
                                         <button type="button" class="btn-secondary btn-sm" data-review-view aria-haspopup="dialog" aria-controls="review-details-${esc(cr.id)}">View</button>
                                         ${canReview && cr.requested_by !== Auth.getUser()?.id ? `
-                                            <button class="btn-primary btn-sm" onclick="App.approveChangeRequest('${cr.id}')">Approve</button>
+                                            ${missingOriginal(cr) ? '' : `<button class="btn-primary btn-sm" onclick="App.approveChangeRequest('${cr.id}')">Approve</button>`}
                                             <button class="btn-danger btn-sm" onclick="App.rejectChangeRequest('${cr.id}')">Reject</button>
                                         ` : `<span style="font-size:12px;color:var(--text-3)">Awaiting HOD approval</span>`}
                                     </div>

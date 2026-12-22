@@ -123,7 +123,6 @@ test('HOD review shows all changed values and supports reviewer decisions on des
                 { id: 'own', record_id: 'application-2', entity: 'application', action: 'UPDATE', status: 'PENDING', requested_by: 'reviewer',
                   summary: 'Own edit', payload: { notes: 'Own note' }, before_payload: { notes: 'Old' } },
                 ...[
-                    // Unsupported request types stay hidden (company edits, unknown entities).
                     { entity: 'company' }, { entity: 'unknown' },
                     { status: 'APPROVED' }, { status: 'REJECTED' }, { record_id: null },
                     { payload: {} }, { payload: { notes: 'Same' }, before_payload: { notes: 'Same' } }
@@ -193,6 +192,16 @@ test('HOD review shows all changed values and supports reviewer decisions on des
         await page.getByRole('button', { name: 'Approve', exact: true }).click();
         await page.waitForFunction(() => window.lastToast === 'Error approving: Review unavailable');
         assert.equal(await page.getByRole('button', { name: 'Approve', exact: true }).count(), 1);
+        await page.evaluate(() => {
+            requests.forEach(r => r.status = 'REJECTED');
+            requests.push({ id: 'legacy', record_id: 'application-4', entity: 'application', action: 'UPDATE', status: 'PENDING',
+                requested_by: 'staff', requested_by_email: 'staff@example.com', summary: 'Legacy edit', payload: { notes: 'New' } });
+            return App.renderBosReview(document.getElementById('page-content'));
+        });
+        assert.match(await page.locator('.bos-card').innerText(), /cannot be approved\. Reject it and ask staff@example\.com/);
+        assert.equal(await page.getByRole('button', { name: 'Approve', exact: true }).count(), 0);
+        await page.getByRole('button', { name: 'Reject', exact: true }).click();
+        await page.waitForFunction(() => window.lastToast === 'Change rejected');
         await page.evaluate(() => { requests.forEach(r => r.status = 'REJECTED'); return App.renderBosReview(document.getElementById('page-content')); });
         assert.match(await page.locator('#page-content').innerText(), /No pending requests/);
         assert.deepEqual(errors, []);

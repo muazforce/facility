@@ -12,7 +12,7 @@
 | **Penggayaan (CSS)** | CSS sendiri (`public/css/`), tanpa framework |
 | **Pangkalan Data & Auth** | Supabase (PostgreSQL, Supabase Auth, Row Level Security) |
 | **Carta & Analitik** | Apache ECharts 5.x |
-| **Pengujian (Testing)** | Playwright (E2E) dan `node --test` (`tests/unit/`) |
+| **Pengujian (Testing)** | Playwright dan Node.js |
 | **Peluapan (Export)** | CSV Data Export & Executive PDF Printable Report (`window.print`) |
 
 ---
@@ -77,14 +77,8 @@
 
 ---
 
-## 4. Ujian
 
-- `npm test`: ujian aliran semakan, role, audit, sejarah tarikh, lampiran dan log keluar automatik.
-- `npm run test:e2e`: ujian E2E. Perlukan `.env` dengan akaun ujian.
-
----
-
-## 5. Sistem Reka Bentuk (Design System Highlights)
+## 4. Sistem Reka Bentuk (Design System Highlights)
 
 - **Tema**: latar putih, aksen biru dan sempadan kelabu nipis.
 - **Tipografi Tabular**: Menggunakan fon monospaced (`JetBrains Mono`) untuk angka mata wang (`RM`), peratusan, dan kaunter supaya saiz data kekal tersusun.

@@ -517,14 +517,6 @@ Hari 18      │  Deploy & Handover
 
 **Output: Database siap, koneksi berfungsi**
 
-> [!IMPORTANT]
-> **Cara guna `setup_database.sql`:**
-> 1. Buka [Supabase Dashboard](https://supabase.com) → Projek `kakefa-facilities`
-> 2. Pergi ke **SQL Editor**
-> 3. Buka file `setup_database.sql` dalam folder projek
-> 4. Paste semua SQL → klik **Run**
-> 5. Lepas tu pergi ke **Authentication > Users** → klik **Invite user** untuk buat akaun Admin
-
 ---
 
 ## Hari 4: 6 Julai 2026 (Ahad)
