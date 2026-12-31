@@ -2,18 +2,28 @@ Object.assign(App, {
     async renderReports(el) {
         const stats = await DB.getDashboardStats();
         const { bankStats } = await DB.getBankStats(stats.apps);
-        const insights = this.buildReportInsights(stats);
         const stuckCount = stats.stuckApps ? stats.stuckApps.length : 0;
         const hasRiskConcentration = stats.topCompanyRisk && stats.topCompanyRisk.percent > 30;
+        const currentYear = new Date().getFullYear();
+        const appYears = stats.apps.map(a => DB.applicationYear(a)).filter(Boolean);
+        const firstYear = Math.min(currentYear, ...appYears);
+        const lastYear = Math.max(currentYear, ...appYears);
+        const yearOptions = selected => Array.from({ length: lastYear - firstYear + 1 }, (_, i) => lastYear - i)
+            .map(y => `<option value="${y}"${y === selected ? ' selected' : ''}>${y}</option>`).join('');
 
         el.innerHTML = `
-            <div class="report-wrap" style="text-transform:uppercase">
+            <div class="report-wrap">
             <div class="module-header-bar">
                 <div class="module-title-wrap">
                     <h2>Reports & Executive Analytics</h2>
                     <p>Portfolio exposure, bank rankings & board-ready reporting</p>
                 </div>
-                <div class="summary-pills-bar" style="display:flex;gap:10px">
+                <div class="summary-pills-bar report-export-bar">
+                    <div class="report-period" role="group" aria-label="Export period">
+                        <span class="report-period-title">Export period${UI.helpTip('Choose which application years to include in the PDF and CSV. Pick the same year in both boxes for a single year.')}</span>
+                        <label>From <select id="report-from">${yearOptions(firstYear)}</select></label>
+                        <label>To <select id="report-to">${yearOptions(currentYear)}</select></label>
+                    </div>
                     <button class="btn-secondary" id="btn-export-pdf">${this.icons['file-text']} Export Board-Ready PDF</button>
                     <button class="btn-primary" id="btn-export-csv">${this.icons['file-text']} Export CSV</button>
                 </div>
@@ -132,20 +142,35 @@ Object.assign(App, {
             document.getElementById('stuck-apps-table').appendChild(stuckTable);
         }
 
+        const selectedPeriod = () => {
+            const a = Number(document.getElementById('report-from').value);
+            const b = Number(document.getElementById('report-to').value);
+            return { from: Math.min(a, b), to: Math.max(a, b) };
+        };
+
         document.getElementById('btn-export-pdf').addEventListener('click', async () => {
             const btn = document.getElementById('btn-export-pdf');
-            const origText = btn.textContent;
+            const period = selectedPeriod();
+            const periodApps = DB.filterApplicationsByYear(stats.apps, period);
+            if (!periodApps.length) {
+                UI.showToast('No applications in the selected period.', 'error');
+                return;
+            }
+            const origHtml = btn.innerHTML;
             btn.disabled = true;
             btn.textContent = 'Generating PDF...';
             try {
-                await this.exportReportPdf({ stats, bankEntries: entries, insights });
+                const periodStats = await DB.getDashboardStats(periodApps, period);
+                const { bankStats: periodBanks } = await DB.getBankStats(periodApps);
+                const periodEntries = Object.entries(periodBanks || {}).filter(([, v]) => v.count > 0).sort((a, b) => b[1].requested - a[1].requested);
+                await this.exportReportPdf({ stats: periodStats, bankEntries: periodEntries, insights: this.buildReportInsights(periodStats), period });
             } catch (err) {
                 UI.showToast('PDF error: ' + UI.errorMessage(err), 'error');
             }
             btn.disabled = false;
-            btn.textContent = origText;
+            btn.innerHTML = origHtml;
         });
 
-        document.getElementById('btn-export-csv').addEventListener('click', () => this.exportApplicationsCsv());
+        document.getElementById('btn-export-csv').addEventListener('click', () => this.exportApplicationsCsv(selectedPeriod()));
     }
 });

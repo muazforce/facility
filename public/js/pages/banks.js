@@ -4,7 +4,7 @@ Object.assign(App, {
         const entries = Object.entries(bankStats || {}).sort((a, b) => (a[1].bfr_current || 0) - (b[1].bfr_current || 0));
 
         el.innerHTML = `
-            <p class="page-subtitle">Bank BFR rates and performance</p>
+            <p class="page-subtitle">Bank BFR rates and performance${UI.helpTip('Base Financing Rate: the bank\'s base rate. The profit rate is usually BFR plus a margin, e.g. BFR + 1%.')}</p>
             <div class="grid-2" style="margin-bottom:24px">
                 <div class="card"><div class="card-header"><div class="card-header-title">BFR Comparison</div></div><div class="card-body"><div class="chart-container" id="chart-bfr"></div></div></div>
                 <div class="card"><div class="card-header"><div class="card-header-title">Bank Success Rate</div></div><div class="card-body"><div class="chart-container" id="chart-bank-success"></div></div></div>

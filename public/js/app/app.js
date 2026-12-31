@@ -59,6 +59,11 @@ const App = {
                                 <span>${p.label}</span>
                             </div>`
                         ).join('')}
+                        <div class="sidebar-nav-label">Help</div>
+                        <a class="sidebar-nav-item" href="assets/manual-pengguna-fm-data.pdf" target="_blank" rel="noopener">
+                            ${this.icons.book}
+                            <span>User Manual</span>
+                        </a>
                     </nav>
                     <div class="sidebar-footer">
                         <div class="sidebar-user">
@@ -84,7 +89,7 @@ const App = {
                 </div>
             </div>`;
         document.getElementById('btn-logout').addEventListener('click', () => Auth.logout());
-        document.querySelectorAll('.sidebar-nav-item').forEach(item => {
+        document.querySelectorAll('.sidebar-nav-item[data-page]').forEach(item => {
             item.addEventListener('click', () => {
                 const page = item.dataset.page;
                 window.location.hash = page;

@@ -15,6 +15,25 @@ const ApplicationStatus = {
         discharged: 'Discharged', done: 'Done', declined: 'Declined', cancelled: 'Cancelled by bank',
     },
 
+    descriptions: {
+        'IN FORCE': 'Approved by the bank and the facility is active.',
+        'IN PROGRESS': 'The application is being processed.',
+        'PREPARATION DOC BY FINANCE': 'Finance is preparing the documents for the bank.',
+        'SUBMISSION DOC TO BANK': 'Documents have been sent to the bank.',
+        'REVIEW BY BANK': 'The bank is reviewing the application.',
+        'ON HOLD': 'Paused for now. See the hold reason.',
+        'PENDING': 'Not started yet.',
+        'REVIEW BY HOD': 'Waiting for HOD approval.',
+        'REVIEW BY BOS': 'Waiting for management approval.',
+        'DISCHARGED': 'The facility has been fully paid and closed.',
+        'SETTLED': 'The facility has been settled and closed.',
+        'DONE': 'Completed.',
+        'DECLINED': 'Not approved.',
+        'DECLINED BY BANK': 'The bank rejected the application.',
+        'DECLINED BY COMPANY': 'The company decided not to proceed.',
+        'CANCELLED BY BANK': 'The bank cancelled the facility.'
+    },
+
     progress: {
         'DONE': 100,
         'IN PROGRESS': 50,

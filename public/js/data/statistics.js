@@ -1,6 +1,21 @@
 Object.assign(DB, {
-    async getDashboardStats() {
-        const apps = await this.fetchApplications();
+    applicationYear(a) {
+        const year = Number(a.year_application);
+        if (year) return year;
+        const d = new Date(a.date_doc_sent || a.date_updated || a.created_at);
+        return isNaN(d) ? null : d.getFullYear();
+    },
+
+    filterApplicationsByYear(apps, period) {
+        if (!period) return apps;
+        return apps.filter(a => {
+            const year = this.applicationYear(a);
+            return year !== null && year >= period.from && year <= period.to;
+        });
+    },
+
+    async getDashboardStats(sourceApps, period) {
+        const apps = sourceApps || await this.fetchApplications();
         const total = apps.length;
         const done = apps.filter(a => a.status === 'IN FORCE' || a.status === 'DONE');
         const settled = apps.filter(a => a.status === 'DISCHARGED' || a.status === 'SETTLED');
@@ -70,25 +85,34 @@ Object.assign(DB, {
         });
 
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const monthlyCounts = {};
-        monthNames.forEach(m => { monthlyCounts[m] = { total: 0, done: 0, declined: 0, requested: 0, approved: 0 }; });
+        const trendFrom = period ? period.from : now.getFullYear();
+        const trendTo = period ? period.to : now.getFullYear();
+        const byMonth = trendFrom === trendTo;
+        const trendCounts = {};
+        const emptyRow = () => ({ total: 0, done: 0, declined: 0, requested: 0, approved: 0 });
+        if (byMonth) monthNames.forEach(m => { trendCounts[m] = emptyRow(); });
+        else for (let y = trendFrom; y <= trendTo; y++) trendCounts[String(y)] = emptyRow();
 
         apps.forEach(a => {
-            const d = a.date_doc_sent ? new Date(a.date_doc_sent) : (a.date_updated ? new Date(a.date_updated) : null);
-            if (d && !isNaN(d)) {
-                const mName = monthNames[d.getMonth()];
-                if (monthlyCounts[mName]) {
-                    monthlyCounts[mName].total++;
-                    monthlyCounts[mName].requested += this._n(a.total_requested);
-                    if (['IN FORCE', 'DONE', 'DISCHARGED', 'SETTLED'].includes(a.status)) {
-                        monthlyCounts[mName].done++;
-                        monthlyCounts[mName].approved += this._n(a.total_approved);
-                    } else if (['DECLINED', 'DECLINED BY BANK', 'DECLINED BY COMPANY', 'CANCELLED BY BANK'].includes(a.status)) {
-                        monthlyCounts[mName].declined++;
-                    }
-                }
+            let key = null;
+            if (byMonth) {
+                const d = a.date_doc_sent ? new Date(a.date_doc_sent) : (a.date_updated ? new Date(a.date_updated) : null);
+                if (d && !isNaN(d) && d.getFullYear() === trendFrom) key = monthNames[d.getMonth()];
+            } else {
+                key = String(this.applicationYear(a));
+            }
+            const row = trendCounts[key];
+            if (!row) return;
+            row.total++;
+            row.requested += this._n(a.total_requested);
+            if (['IN FORCE', 'DONE', 'DISCHARGED', 'SETTLED'].includes(a.status)) {
+                row.done++;
+                row.approved += this._n(a.total_approved);
+            } else if (['DECLINED', 'DECLINED BY BANK', 'DECLINED BY COMPANY', 'CANCELLED BY BANK'].includes(a.status)) {
+                row.declined++;
             }
         });
+        const trend = { byMonth, from: trendFrom, to: trendTo, counts: trendCounts };
 
         const facilityCounts = {};
         apps.forEach(a => {
@@ -97,7 +121,7 @@ Object.assign(DB, {
             }
         });
 
-        return { total, done: done.length, settled: settled.length, cancelled: cancelled.length, inProgress: inProgress.length, declined: declined.length, hold: hold.length, totalRequested, totalApproved, statusCount, bankCounts, companyTotals, declineReasons, yearCounts, monthlyCounts, facilityCounts, stuckApps, topCompanyRisk, apps };
+        return { total, done: done.length, settled: settled.length, cancelled: cancelled.length, inProgress: inProgress.length, declined: declined.length, hold: hold.length, totalRequested, totalApproved, statusCount, bankCounts, companyTotals, declineReasons, yearCounts, trend, facilityCounts, stuckApps, topCompanyRisk, apps };
     },
 
     async getBankStats(apps) {

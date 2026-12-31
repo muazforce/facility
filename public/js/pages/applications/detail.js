@@ -22,7 +22,7 @@ Object.assign(App, {
                     <div class="detail-section">Bank & Facility</div>
                     <div class="detail-grid">
                         <div class="detail-group"><div class="detail-label">Bank</div><div class="detail-value">${row.bank || '-'}</div></div>
-                        <div class="detail-group"><div class="detail-label">BFR</div><div class="detail-value">${row.bfr || '-'}</div></div>
+                        <div class="detail-group"><div class="detail-label">BFR${UI.helpTip('Base Financing Rate: the bank\'s base rate. The profit rate is usually BFR plus a margin, e.g. BFR + 1%.')}</div><div class="detail-value">${row.bfr || '-'}</div></div>
                         <div class="detail-group"><div class="detail-label">Type of Facility</div><div class="detail-value">${row.type_facility || '-'}</div></div>
                         <div class="detail-group"><div class="detail-label">Name of Facility</div><div class="detail-value">${row.name_facility || '-'}</div></div>
                     </div>
@@ -30,7 +30,7 @@ Object.assign(App, {
                     <div class="detail-grid">
                         <div class="detail-group"><div class="detail-label">Total Requested</div><div class="detail-value">${UI.formatCurrency(row.total_requested)}</div></div>
                         <div class="detail-group"><div class="detail-label">Total Approved</div><div class="detail-value">${UI.formatCurrency(row.total_approved)}</div></div>
-                        <div class="detail-group"><div class="detail-label">Collateral</div><div class="detail-value">${row.collateral || '-'}</div></div>
+                        <div class="detail-group"><div class="detail-label">Collateral${UI.helpTip('What is pledged to secure the financing, e.g. SJPP guarantee, fixed deposit or property.')}</div><div class="detail-value">${row.collateral || '-'}</div></div>
                         <div class="detail-group"><div class="detail-label">Fixed Deposit (FD)</div><div class="detail-value">${row.fixed_deposit || '-'}</div></div>
                         <div class="detail-group"><div class="detail-label">Profit Rate</div><div class="detail-value">${row.profit_rate || '-'}</div></div>
                         <div class="detail-group"><div class="detail-label">Tenure</div><div class="detail-value">${row.rate_tenure || '-'}</div></div>

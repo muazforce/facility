@@ -1,17 +1,25 @@
 Object.assign(App, {
-    async exportReportPdf({ stats, bankEntries, insights }) {
+    async exportReportPdf({ stats, bankEntries, insights, period }) {
         if (typeof html2canvas !== 'function' || typeof jspdf === 'undefined') {
             UI.showToast('PDF libraries not loaded. Refresh and try again.', 'error');
             return;
         }
 
         const dateFile = new Date().toISOString().slice(0, 10);
-        const pages = this.buildReportPdfPages({ stats, bankEntries, insights });
-        await this.saveReportPdf(pages, 'FMData_Report_' + dateFile + '.pdf');
+        const pages = this.buildReportPdfPages({ stats, bankEntries, insights, period });
+        const range = period ? '_' + this.periodLabel(period, '-') : '';
+        await this.saveReportPdf(pages, 'FMData_Report' + range + '_' + dateFile + '.pdf');
         UI.showToast('PDF report downloaded', 'success');
     },
 
-    buildReportPdfPages({ stats, bankEntries, insights }) {
+    periodLabel(period, separator = ' – ') {
+        return period.from === period.to ? String(period.from) : period.from + separator + period.to;
+    },
+
+    buildReportPdfPages({ stats, bankEntries, insights, period }) {
+        const trend = stats.trend;
+        const trendName = trend.byMonth ? 'Monthly' : 'Yearly';
+        const trendLabel = this.periodLabel(trend);
         const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
         const U = (s) => String(s ?? '').toUpperCase();
 
@@ -36,7 +44,7 @@ Object.assign(App, {
                 `</tr>`;
         }).join('');
 
-        const monthlyRows = Object.entries(stats.monthlyCounts || {}).map(([m, d], i) => {
+        const monthlyRows = Object.entries(trend.counts || {}).map(([m, d], i) => {
             const r = d.requested > 0 ? Math.round((d.approved / d.requested) * 100) : 0;
             return `<tr style="background:${zebra(i)}">` +
                 `<td style="${cell}font-weight:700">${m}</td>` +
@@ -116,6 +124,7 @@ Object.assign(App, {
                     </div>
                     <div style="text-align:right;font-size:9px;color:#475569;line-height:1.6">
                         <div><span style="color:#94a3b8">Date</span> <b>${dateStr}</b></div>
+                        ${period ? `<div><span style="color:#94a3b8">Period</span> <b>${this.periodLabel(period)}</b></div>` : ''}
                         <div><span style="color:#94a3b8">Classification</span> <b>Board Confidential</b></div>
                     </div>
                 </div>
@@ -183,11 +192,11 @@ Object.assign(App, {
         });
 
         specs.push({
-            title: 'Monthly Trajectory & Decline Analysis',
-            subtitle: 'Monthly performance trend and decline reasons breakdown',
-            body: sectionTitle('Monthly Performance Trajectory') +
+            title: trendName + ' Trajectory & Decline Analysis',
+            subtitle: trendName + ' performance trend for ' + trendLabel + ' and decline reasons breakdown',
+            body: sectionTitle(trendName + ' Performance Trajectory ' + trendLabel) +
                 tableWrap('<thead><tr>' +
-                    '<th style="' + th + '">Month</th>' +
+                    '<th style="' + th + '">' + (trend.byMonth ? 'Month' : 'Year') + '</th>' +
                     '<th style="' + thCenter + '">Apps</th>' +
                     '<th style="' + thCenter + '">Done</th>' +
                     '<th style="' + thCenter + '">Declined</th>' +

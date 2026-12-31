@@ -1,7 +1,11 @@
 Object.assign(App, {
-    async exportApplicationsCsv() {
+    async exportApplicationsCsv(period) {
         try {
-            const apps = await DB.fetchApplications();
+            const apps = DB.filterApplicationsByYear(await DB.fetchApplications(), period);
+            if (!apps.length) {
+                UI.showToast('No applications in the selected period.', 'error');
+                return;
+            }
             const headers = ['Company', 'Year', 'Bank', 'BFR', 'Type', 'Facility', 'Collateral', 'Status', 'Requested', 'Approved', 'Progress', 'Decline Reason'];
             const rows = apps.map(a => [
                 a.company, a.year_application, a.bank, a.bfr, a.type_facility, a.name_facility,
@@ -12,7 +16,7 @@ Object.assign(App, {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `fmdata_export_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `fmdata_export${period ? '_' + this.periodLabel(period, '-') : ''}_${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
             UI.showToast('Data exported successfully', 'success');

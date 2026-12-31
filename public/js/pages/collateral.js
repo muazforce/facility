@@ -6,7 +6,7 @@ Object.assign(App, {
             el.innerHTML = `
                 <div class="module-header-bar">
                     <div class="module-title-wrap">
-                        <h2>Collateral Types</h2>
+                        <h2>Collateral Types${UI.helpTip('What is pledged to secure the financing, e.g. SJPP guarantee, fixed deposit or property.')}</h2>
                         <p>Manage collateral types used across financing applications</p>
                     </div>
                     <div class="summary-pills-bar">

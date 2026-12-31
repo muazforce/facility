@@ -1,6 +1,6 @@
 # FM Data — Dokumen Serahan Sistem (Handover)
 
-Disediakan: 20 Disember 2026. Untuk: HOD.
+Disediakan: 20 Disember 2026. Dikemas kini: 31 Disember 2026. Untuk: HOD.
 Skop: semua perkara teknikal dan operasi sistem FM Data, selain pemindahan pemilikan akaun (GitHub, Supabase, Cloudinary, hosting), yang diuruskan berasingan.
 
 ---
@@ -17,7 +17,7 @@ FM Data ialah sistem web untuk merekod dan memantau permohonan kemudahan pembiay
 | Simpanan fail lampiran | Cloudinary (unsigned upload) | `public/js/config/cloudinary.js` |
 | Carta | Apache ECharts 5 (CDN) | `public/js/core/charts.js` |
 | Eksport PDF | html2canvas + jsPDF (CDN) | `public/js/pages/reports/export-pdf.js` |
-| Hosting | Netlify (laman statik, auto-deploy dari branch `main`, tiada build command, publish directory `public` ditetapkan dalam `netlify.toml`) | https://mz-facilitybank.netlify.app |
+| Hosting | Netlify (laman statik, auto-deploy dari branch `main`, tiada build command, publish directory `public` ditetapkan dalam `netlify.toml`) | https://mf-facilitybank.netlify.app |
 | Kod sumber | Git, organisasi GitHub `muazforce` | `github.com/muazforce/facility` |
 
 Library luar dimuatkan dari CDN (jsdelivr, cdnjs, unpkg). Kalau CDN tak dapat dicapai, sistem tak berfungsi.
@@ -33,7 +33,7 @@ Library luar dimuatkan dari CDN (jsdelivr, cdnjs, unpkg). Kalau CDN tak dapat di
 | Companies | Senarai syarikat klien dan statistik |
 | Banks & BFR | Bank partner dan kadar BFR |
 | Collateral | Cagaran (hartanah dll.) |
-| Reports | Laporan, eksport CSV dan PDF |
+| Reports | Laporan, eksport CSV dan PDF mengikut julat tahun yang dipilih |
 | HOD Review | Lulus / tolak semua request staff (permohonan, syarikat, bank, collateral), dengan nota semakan |
 | My Requests | Staff/HOD jejak request sendiri: menunggu, diluluskan atau ditolak, berserta nota penyemak |
 | Review History | Sejarah keputusan semakan, butang Restore (super admin) |
@@ -41,7 +41,7 @@ Library luar dimuatkan dari CDN (jsdelivr, cdnjs, unpkg). Kalau CDN tak dapat di
 | Users | Urus akaun pengguna, peranan, tanda "HOD" |
 | Settings | Kebenaran halaman ikut peranan, paparan carta dashboard |
 
-Manual pengguna (BM): `docs/user-manual/Manual-Pengguna-FM-Data.pdf`. Screenshot setiap modul: `docs/screenshots/`.
+Manual pengguna (BM): `docs/user-manual/Manual-Pengguna-FM-Data.pdf` (penuh) dan `docs/user-manual/Manual-Ringkas-FM-Data.pdf` (ringkas). Versi ringkas boleh dibuka dari menu **User Manual** dalam sistem. Screenshot setiap modul: `docs/screenshots/`.
 
 ---
 
@@ -69,7 +69,7 @@ Jadual utama: `applications`, `companies`, `banks`, `collaterals`, `bos_review` 
 
 Semua peraturan akses dikuatkuasakan dalam database (RLS, trigger, fungsi RPC), bukan hanya di skrin. Jangan buka akses jadual terus kepada pengguna tanpa semak semula polisi.
 
-Fail SQL ada dalam folder `database/`. **Amaran:** `clear_data_for_testing.sql` memadam semua rekod permohonan. Jangan jalankan pada database sebenar.
+Fail SQL ada dalam folder `database/`. **Amaran:** `database/maintenance/clear_data_for_testing.sql` memadam semua rekod permohonan. Jangan jalankan pada database sebenar.
 
 ---
 
@@ -79,10 +79,17 @@ Selesai pada 20 Dis 2026: peranan HOD, auto-logout dan edit/padam sejarah tarikh
 
 Selesai pada 21 Dis 2026: `restrict_change_requests.sql` dijalankan di Supabase, struktur kod baru live, repo GitHub ditukar kepada private. Kerja paparan "user friendly" telah siap dalam commit `79785a5`.
 
+Semakan pada 31 Dis 2026: kesemua 30 unit test lulus, dan https://mf-facilitybank.netlify.app boleh dibuka serta menerbitkan commit terakhir di `main` (`eb39f06`). Perkara di bawah perlu diselesaikan dahulu:
+
+- **Ada perubahan yang belum di-commit dan di-deploy:** pilihan julat tahun untuk eksport Reports, menu User Manual, penerangan istilah dan status pada skrin, serta manual ringkas. Dokumen ini menerangkan versi yang merangkumi perubahan tersebut.
+
+Perkara lain:
+
 1. Uji aliran semakan dengan dua akaun: hantar edit dari staff, lulus dari HOD, semak data akhir.
 2. Request lama di HOD Review yang tiada data asal dipaparkan dengan nota "cannot be approved" dan tanpa butang Approve. HOD perlu tekan Reject, dan staff berkenaan hantar semula edit tersebut.
 3. Sehingga 21 Dis 2026, Netlify menerbitkan seluruh repo dan repo GitHub adalah public, termasuk fail Excel asal dan `setup_database.sql` yang mengandungi data permohonan. Hanya `public/` kini diterbitkan. Repo GitHub dijadikan public semula pada 22 Dis 2026 kerana pelan percuma Netlify tidak membina repo private milik organization, jadi fail Excel dan data permohonan dalam `setup_database.sql` telah dikeluarkan dari repo. Versi lama fail tersebut masih ada dalam sejarah commit. Padam deploy lama di Netlify kerana setiap satu masih boleh dibuka melalui URL deploy sendiri.
-4. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna URL baru.
+4. URL lama `facilitydatabase.netlify.app` sudah tiada; pengguna perlu guna https://mf-facilitybank.netlify.app.
+5. Penapis tahun di halaman Applications ditetapkan dalam kod kepada 2022 hingga 2026. Tambah 2027 dalam `public/js/pages/applications/templates.js`.
 
 ---
 
@@ -109,7 +116,7 @@ Backup tidak termasuk dalam serahan ini. Backup harian semasa kontrak dijalankan
 | Fail | Isi |
 | --- | --- |
 | `docs/project_summary.md` | Ringkasan modul |
-| `docs/user-manual/` | Manual pengguna PDF |
+| `docs/user-manual/` | Manual pengguna PDF (penuh dan ringkas) |
 
 Dokumen perancangan asal dan analisis Excel mengandungi data sebenar, jadi ia tidak disimpan dalam repo. Salinannya diserahkan berasingan bersama fail Excel.
 
@@ -117,13 +124,14 @@ Dokumen perancangan asal dan analisis Excel mengandungi data sebenar, jadi ia ti
 
 ## 9. Senarai semak serahan
 
-- [x] Commit dan push semua perubahan
-- [x] Jalankan migration tertunda dan deploy ke Netlify
+- [ ] Commit dan push perubahan terkini (bahagian 5)
+- [x] Jalankan migration tertunda di Supabase
 - [x] Lantik HOD sebagai super admin
 - [x] Pindah projek Supabase ke organisasi `muazforce`
 - [x] Tambah `muazforce.system@gmail.com` sebagai Master Admin Cloudinary
 - [x] Pindah repo ke `github.com/muazforce/facility`
-- [x] Site Netlify baru dalam akaun HOD: https://mz-facilitybank.netlify.app
+- [x] Site Netlify baru dalam akaun HOD: https://mf-facilitybank.netlify.app
+- [ ] Tentukan cara menutup repo GitHub yang public dan sejarah commit yang mengandungi data permohonan (bahagian 5, perkara 3)
 - [ ] Kemas kini Site URL di Supabase > Authentication > URL Configuration
 - [ ] Nyahaktif / turunkan akaun super admin saya
 - [ ] Tukar kata laluan database Supabase dan akaun ujian

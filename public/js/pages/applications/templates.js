@@ -90,10 +90,10 @@ ${this.applicationFormHtml({ bankNames, companies, collaterals })}`;
                             </div>
                             <div class="form-row">
                                 <div class="form-group"><label>Profit Rate</label><input name="profit_rate" placeholder="e.g. BFR + 1%" /></div>
-                                <div class="form-group"><label>BFR (%)</label><input name="bfr" placeholder="6.40" /></div>
+                                <div class="form-group"><label>BFR (%)${UI.helpTip('Base Financing Rate: the bank\'s base rate. The profit rate is usually BFR plus a margin, e.g. BFR + 1%.')}</label><input name="bfr" placeholder="6.40" /></div>
                             </div>
                             <div class="form-row">
-                                <div class="form-group"><label>Collateral</label>
+                                <div class="form-group"><label>Collateral${UI.helpTip('What is pledged to secure the financing, e.g. SJPP guarantee, fixed deposit or property.')}</label>
                                     <select name="collateral_id">
                                         <option value="">Select collateral</option>
                                         ${collaterals.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
@@ -101,7 +101,7 @@ ${this.applicationFormHtml({ bankNames, companies, collaterals })}`;
                                 </div>
                                 <div class="form-group"><label>Tenure</label><input name="rate_tenure" placeholder="e.g. 7 YEARS" /></div>
                             </div>
-                            <div class="form-group"><label>Status</label>
+                            <div class="form-group"><label>Status${UI.helpTip('Where the application is now. Hover over a status badge in the list to see what it means.')}</label>
                                 <select name="status" required>
                                     <option>IN FORCE</option><option>DISCHARGED</option><option>IN PROGRESS</option><option>DONE</option><option>PENDING</option><option>ON HOLD</option>
                                     <option>REVIEW BY HOD</option>

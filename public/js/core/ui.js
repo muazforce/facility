@@ -105,7 +105,8 @@ const UI = {
             'CANCELLED BY BANK': 'declined'
         };
         const cls = map[status] || 'pending';
-        return `<span class="badge ${cls}"><span class="badge-dot"></span>${status}</span>`;
+        const tip = typeof ApplicationStatus !== 'undefined' ? ApplicationStatus.descriptions[status] : '';
+        return `<span class="badge ${cls}"${tip ? ` data-tip="${UI.escapeHtml(tip)}"` : ''}><span class="badge-dot"></span>${status}</span>`;
     },
 
     progressHtml(value, status) {
@@ -212,6 +213,11 @@ const UI = {
         document.body.appendChild(overlay);
         document.querySelectorAll('.hamburger-btn').forEach(btn => {
             btn.addEventListener('click', this.toggleSidebar);
+        });
+        document.querySelector('.sidebar')?.addEventListener('click', e => {
+            if (!e.target.closest('.sidebar-nav-item')) return;
+            document.querySelector('.sidebar')?.classList.remove('open');
+            overlay.classList.remove('open');
         });
     },
 
